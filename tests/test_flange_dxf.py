@@ -1,0 +1,110 @@
+"""DN25–DN300 五标准法兰卡尺匹配与 R12 DXF 完整性自动化测试。"""
+
+import csv
+import math
+from pathlib import Path
+
+import pytest
+
+from flange_dxf_converter import (
+    compare_dn_standards,
+    generate_overlay_flange_dxf,
+    generate_single_flange_dxf,
+    load_flange_records,
+    match_flange_caliper,
+    validate_r12_dxf,
+)
+from flange_dxf_converter.cli import main as cli_main
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def test_ssot_60_records_json_csv_parity():
+    records = load_flange_records()
+    assert len(records) == 60
+
+    with (DATA_DIR / "global_flange_dimensions_dn25_dn300_5std.csv").open("r", encoding="utf-8", newline="") as fh:
+        csv_rows = list(csv.DictReader(fh))
+    assert len(csv_rows) == 60
+
+    idx = {(r["dn"], r["standard"]): r for r in records}
+    assert idx[("DN100", "GOST 33259-2015")]["od_mm"] == 215.0
+    assert idx[("DN100", "EN 1092-1")]["od_mm"] == 220.0
+    assert idx[("DN100", "ANSI/ASME B16.5")]["pcd_mm"] == 190.5
+    assert idx[("DN100", "JIS B2220")]["pcd_mm"] == 175.0
+    assert idx[("DN80", "ANSI/ASME B16.5")]["bolt_count"] == 4
+
+
+def test_caliper_matching_gost_vs_en_dn100():
+    hits = match_flange_caliper(od_mm=215.0, pcd_mm=180.0, bolt_count=8, bolt_hole_mm=18.0, top_k=3)
+    assert hits[0]["dn"] == "DN100"
+    assert hits[0]["standard"] == "GOST 33259-2015"
+    assert hits[0]["exact_caliper_match"] is True
+    assert any("5 mm smaller" in a for a in hits[0]["alerts"])
+
+
+def test_caliper_matching_ansi_dn80_four_bolts():
+    hits = match_flange_caliper(od_mm=190.5, pcd_mm=152.4, bolt_count=4, top_k=2)
+    assert hits[0]["dn"] == "DN80"
+    assert hits[0]["standard"] == "ANSI/ASME B16.5"
+    assert hits[0]["exact_caliper_match"] is True
+
+
+def test_compare_dn_standards_dn150():
+    comp = compare_dn_standards(150)
+    assert comp["standards_count"] == 5
+    assert comp["pcd_range_mm"] == [240.0, 241.3]
+
+
+def test_all_60_single_flange_r12_dxf_geometry_and_grammar():
+    records = load_flange_records()
+    for rec in records:
+        dxf = generate_single_flange_dxf(rec)
+        parsed = validate_r12_dxf(dxf)
+        assert parsed["acadver"] == "AC1009"
+        assert "$INSUNITS" not in dxf
+        assert "ENDBLK" not in dxf
+        assert "100\nAcDb" not in dxf
+
+        circles = parsed["circles"]
+        od_c = [c for c in circles if c["layer"] == "OUTLINE"]
+        bore_c = [c for c in circles if c["layer"] == "BORE"]
+        pcd_c = [c for c in circles if c["layer"] == "PCD"]
+        bolt_c = [c for c in circles if c["layer"] == "BOLTS"]
+
+        assert len(od_c) == 1 and abs(od_c[0]["r"] * 2.0 - rec["od_mm"]) <= 0.001
+        assert len(bore_c) == 1 and abs(bore_c[0]["r"] * 2.0 - rec["dn_mm"]) <= 0.001
+        assert len(pcd_c) == 1 and abs(pcd_c[0]["r"] * 2.0 - rec["pcd_mm"]) <= 0.001
+        assert len(bolt_c) == rec["bolt_count"]
+
+        for bc in bolt_c:
+            assert abs(bc["r"] * 2.0 - rec["bolt_hole_mm"]) <= 0.001
+            dist_pcd = math.hypot(bc["cx"], bc["cy"]) * 2.0
+            assert abs(dist_pcd - rec["pcd_mm"]) <= 0.001
+
+        joined_txt = " ".join(parsed["texts"])
+        assert "MAZELU Heat Exchange" in joined_txt
+        assert "sales@wxjnhr.com" in joined_txt
+
+
+@pytest.mark.parametrize("dn_mm", [25, 32, 40, 50, 65, 80, 100, 125, 150, 200, 250, 300])
+def test_all_12_overlay_dxf_valid(dn_mm: int):
+    records = load_flange_records()
+    dxf = generate_overlay_flange_dxf(dn_mm, records)
+    parsed = validate_r12_dxf(dxf)
+    assert parsed["acadver"] == "AC1009"
+    assert len(parsed["circles"]) > 10
+
+
+def test_cli_generate_and_match(tmp_path: Path, capsys):
+    out_file = tmp_path / "dn100-gost.dxf"
+    rc = cli_main(["dxf", "--dn", "100", "--standard", "gost-33259", "--out", str(out_file)])
+    assert rc == 0
+    assert out_file.is_file()
+    parsed = validate_r12_dxf(out_file.read_text(encoding="ascii"))
+    assert parsed["valid"] is True
+
+    rc_m = cli_main(["match", "--od", "215", "--pcd", "180", "--bolts", "8"])
+    assert rc_m == 0
+    captured = capsys.readouterr()
+    assert "GOST 33259-2015" in captured.out

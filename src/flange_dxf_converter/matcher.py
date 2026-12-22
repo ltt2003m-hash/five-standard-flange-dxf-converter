@@ -1,0 +1,157 @@
+"""DN25–DN300 五国工业法兰卡尺反查匹配器（HG/T, EN, ANSI, JIS, GOST 33259 Row 1）。"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+DATA_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "data"
+    / "global_flange_dimensions_dn25_dn300_5std.json"
+)
+
+STANDARD_SLUGS: Dict[str, str] = {
+    "HG/T 20592-2009": "hgt20592",
+    "EN 1092-1": "en1092-1",
+    "ANSI/ASME B16.5": "ansi-b16-5",
+    "JIS B2220": "jis-b2220",
+    "GOST 33259-2015": "gost-33259",
+}
+
+
+def load_flange_records(data_file: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """加载 SSOT 60 条 DN25–DN300 五大标准法兰尺寸记录。"""
+    target = data_file or DATA_PATH
+    payload = json.loads(target.read_text(encoding="utf-8"))
+    if isinstance(payload, dict) and "records" in payload:
+        return list(payload["records"])
+    if isinstance(payload, list):
+        return list(payload)
+    raise ValueError(f"Unsupported JSON schema in {target}")
+
+
+def _retrofit_trap_alerts(rec: Dict[str, Any]) -> List[str]:
+    """根据公称通径与标准自动识别现场常见错配陷阱。"""
+    dn_mm = int(rec["dn_mm"])
+    std = str(rec["standard"])
+    alerts: List[str] = []
+    if std == "GOST 33259-2015" and dn_mm in (32, 40, 50, 65, 80, 100, 125, 150, 200):
+        alerts.append(
+            f"GOST 33259 Row 1 OD ({rec['od_mm']} mm) is 5 mm smaller than EN 1092-1; verify OD with caliper."
+        )
+    if dn_mm == 65:
+        alerts.append("DN65 EN 1092-1 exists in 4-hole (legacy/HG/GOST) and 8-hole (modern EN) patterns; count holes.")
+    if dn_mm == 80 and std == "ANSI/ASME B16.5":
+        alerts.append("ANSI 3-inch Class 150 uses 4 bolts whereas EN/HG/JIS/GOST DN80 use 8 bolts.")
+    if dn_mm == 150:
+        alerts.append("DN150 ANSI PCD (241.3 mm) differs by only 1.3 mm from EN/GOST/JIS (240.0 mm); do not force bolts.")
+    if dn_mm in (250, 300):
+        alerts.append(f"Verify PN16 vs PN10 at {rec['dn']} (e.g., EN/HG/GOST PN16 PCD differs from PN10).")
+    return alerts
+
+
+def match_flange_caliper(
+    od_mm: Optional[float] = None,
+    pcd_mm: Optional[float] = None,
+    bolt_count: Optional[int] = None,
+    bolt_hole_mm: Optional[float] = None,
+    dn_mm: Optional[int] = None,
+    standard: Optional[str] = None,
+    top_k: int = 5,
+    data_file: Optional[Path] = None,
+) -> List[Dict[str, Any]]:
+    """根据实测卡尺尺寸（OD / PCD / 孔数 / 孔径）加权评分并排序匹配五国法兰标准。"""
+    records = load_flange_records(data_file)
+    candidates = records
+
+    if dn_mm is not None:
+        dn_target = int(dn_mm)
+        filtered = [r for r in candidates if int(r["dn_mm"]) == dn_target]
+        if filtered:
+            candidates = filtered
+
+    if standard:
+        s_low = standard.strip().lower()
+        filtered = [
+            r
+            for r in candidates
+            if s_low in str(r["standard"]).lower()
+            or s_low == STANDARD_SLUGS.get(str(r["standard"]), "")
+        ]
+        if filtered:
+            candidates = filtered
+
+    scored: List[Dict[str, Any]] = []
+    for rec in candidates:
+        score_penalty = 0.0
+        deltas: Dict[str, float | int] = {}
+
+        if od_mm is not None:
+            d_od = round(float(od_mm) - float(rec["od_mm"]), 2)
+            deltas["delta_od_mm"] = d_od
+            score_penalty += abs(d_od) * 2.0
+
+        if pcd_mm is not None:
+            d_pcd = round(float(pcd_mm) - float(rec["pcd_mm"]), 2)
+            deltas["delta_pcd_mm"] = d_pcd
+            score_penalty += abs(d_pcd) * 3.5
+
+        if bolt_count is not None:
+            d_bc = int(bolt_count) - int(rec["bolt_count"])
+            deltas["delta_bolt_count"] = d_bc
+            score_penalty += abs(d_bc) * 40.0
+
+        if bolt_hole_mm is not None:
+            d_hole = round(float(bolt_hole_mm) - float(rec["bolt_hole_mm"]), 2)
+            deltas["delta_bolt_hole_mm"] = d_hole
+            score_penalty += abs(d_hole) * 2.5
+
+        exact = (
+            score_penalty < 0.01
+            and any(v is not None for v in (od_mm, pcd_mm, bolt_count, bolt_hole_mm))
+        )
+
+        scored.append(
+            {
+                "dn": rec["dn"],
+                "dn_mm": int(rec["dn_mm"]),
+                "nps_inch": rec["nps_inch"],
+                "standard": rec["standard"],
+                "standard_slug": STANDARD_SLUGS.get(rec["standard"], "custom"),
+                "pressure_class": rec["pressure_class"],
+                "region": rec["region"],
+                "od_mm": float(rec["od_mm"]),
+                "pcd_mm": float(rec["pcd_mm"]),
+                "bolt_count": int(rec["bolt_count"]),
+                "bolt_hole_mm": float(rec["bolt_hole_mm"]),
+                "deltas": deltas,
+                "penalty_score": round(score_penalty, 3),
+                "exact_caliper_match": exact,
+                "notes": rec["notes"],
+                "alerts": _retrofit_trap_alerts(rec),
+            }
+        )
+
+    scored.sort(key=lambda x: (x["penalty_score"], x["dn_mm"], x["standard"]))
+    return scored[: max(1, int(top_k))]
+
+
+def compare_dn_standards(dn_mm: int, data_file: Optional[Path] = None) -> Dict[str, Any]:
+    """返回指定 DN 通径下 5 个标准的并排尺寸对比及防错配提示。"""
+    records = [r for r in load_flange_records(data_file) if int(r["dn_mm"]) == int(dn_mm)]
+    if not records:
+        raise ValueError(f"Unsupported DN size: {dn_mm}. Supported: 25..300")
+    ods = [float(r["od_mm"]) for r in records]
+    pcds = [float(r["pcd_mm"]) for r in records]
+    bolts = sorted({int(r["bolt_count"]) for r in records})
+    return {
+        "dn": f"DN{dn_mm}",
+        "dn_mm": int(dn_mm),
+        "standards_count": len(records),
+        "od_range_mm": [min(ods), max(ods)],
+        "pcd_range_mm": [min(pcds), max(pcds)],
+        "bolt_counts_present": bolts,
+        "records": records,
+    }
