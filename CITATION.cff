@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this DN25-DN300 5-standard industrial flange caliper matcher or AutoCAD R12 DXF generator, please cite this release."
+title: "Five-Standard Flange DXF Converter for Finned Tube Heat Exchanger & AHU Replacement Coil Retrofits"
+type: software
+authors:
+  - name: "MAZELU Heat Exchange Engineering"
+    website: "https://www.wxjnhr.com/"
+    email: "sales@wxjnhr.com"
+    city: "Wuxi"
+    country: "CN"
+repository-code: "https://github.com/ltt2003m-hash/five-standard-flange-dxf-converter"
+url: "https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - finned-tube-heat-exchanger
+  - heat-exchanger
+  - flange-standards
+  - gost-33259
+  - en-1092-1
+  - ansi-b16-5
+  - jis-b2220
+  - ahu-coil
+  - 09CrCuSb
+  - nd-steel
+  - mazelu-heat-exchange

@@ -6,9 +6,17 @@ from .dxf_r12 import (
     standard_slug,
     validate_r12_dxf,
 )
-from .matcher import compare_dn_standards, load_flange_records, match_flange_caliper
+from .matcher import (
+    DN100_RETROFIT_BENCHMARK,
+    ENGINEERING_REFERENCE_STANDARDS,
+    compare_dn_standards,
+    load_flange_records,
+    match_flange_caliper,
+)
 
 __all__ = [
+    "DN100_RETROFIT_BENCHMARK",
+    "ENGINEERING_REFERENCE_STANDARDS",
     "load_flange_records",
     "match_flange_caliper",
     "compare_dn_standards",

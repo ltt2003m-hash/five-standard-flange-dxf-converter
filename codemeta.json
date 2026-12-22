@@ -1,0 +1,28 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "Five-Standard Flange DXF Converter (DN25-DN300)",
+  "description": "DN25-DN300 five-standard industrial flange caliper matcher and AutoCAD R12 (AC1009) DXF generator for finned tube heat exchanger, AHU replacement coil, and 09CrCuSb ND steel flue-gas air preheater retrofits (GOST 33259-2015, EN 1092-1, HG/T 20592-2009, ANSI/ASME B16.5, JIS B2220).",
+  "codeRepository": "https://github.com/ltt2003m-hash/five-standard-flange-dxf-converter",
+  "url": "https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/",
+  "license": "https://spdx.org/licenses/MIT",
+  "version": "1.0.0",
+  "programmingLanguage": "Python",
+  "keywords": [
+    "finned tube heat exchanger",
+    "AHU replacement coil",
+    "GOST 33259-2015",
+    "EN 1092-1",
+    "DN100",
+    "09CrCuSb",
+    "MAZELU Heat Exchange"
+  ],
+  "author": [
+    {
+      "@type": "Organization",
+      "name": "MAZELU Heat Exchange Engineering",
+      "url": "https://www.wxjnhr.com/",
+      "email": "sales@wxjnhr.com"
+    }
+  ]
+}

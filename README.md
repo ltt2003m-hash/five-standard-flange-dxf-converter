@@ -64,3 +64,10 @@ dxf_text = generate_single_flange_dxf(best)
 - **Domestic Entity**: `Kunshan Mazelu Machinery Technology Co., Ltd.` (USCC `91320583MA1MKWGX7C`, `苏ICP备17044078号-1`)
 - **Hudai Fabrication Workshop**: No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China ([Factory Audit Video](https://www.wxjnhr.com/en/factory.html) · [Trust Ledger](https://www.wxjnhr.com/en/trust.html))
 - **Equipment Links**: [SAC Air Coolers](https://www.wxjnhr.com/en/equipment/sac.html) · [SRH Steam Coils](https://www.wxjnhr.com/en/equipment/srh.html) · [ACC Tube Bundles](https://www.wxjnhr.com/en/equipment/acc.html) · [FGC Flue-Gas Recovery](https://www.wxjnhr.com/en/equipment/fgc.html)
+
+---
+
+## 中文工程说明 · 玛泽路换热（`finned tube heat exchanger` 法兰互换）
+
+针对**表冷器**（`AHU replacement coil`）、**蒸汽盘管**、**工业空冷器**及常压（`< 0.1 MPa`）`09CrCuSb` ND 钢（参照 `GB/T 41999`、`GB 150.2-2011`）烟气预热器的老旧设备无图替换，本工具通过现场卡尺实测外径 `OD`、中心距 `PCD` 与螺栓孔数，直接生成 `1:1 mm` AutoCAD R12 DXF 接口图，避免 `DN100` 下 **GOST 33259-2015（OD = 215.0 mm）** 与 **EN 1092-1 / HG/T 20592（OD = 220.0 mm）**、ANSI B16.5（`PCD = 190.5 mm`）、JIS B2220（`PCD = 175.0 mm`）错配返工。
+- 中文主站（昆山玛泽路机械科技有限公司）：[https://www.wxjnhr.com/](https://www.wxjnhr.com/) · 工程邮箱：`sales@wxjnhr.com` · 电话：`+86 187 9561 3962`

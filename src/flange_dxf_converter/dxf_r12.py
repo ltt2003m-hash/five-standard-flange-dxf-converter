@@ -1,5 +1,10 @@
 """纯 Python AutoCAD R12 (AC1009) ASCII DXF 2D 工程图生成器与语法校验器。
 
+Targets custom finned tube heat exchanger, AHU replacement coil, and atmospheric
+(< 0.1 MPa) 09CrCuSb flue-gas preheater nozzle retrofits across GOST 33259-2015
+(DN100 OD = 215.0 mm), EN 1092-1 (DN100 OD = 220.0 mm), HG/T 20592-2009,
+ANSI/ASME B16.5, and JIS B2220 (material background: GB/T 41999, GB 150.2-2011).
+
 严格遵循 R12 AC1009 兼容规范：
 - 仅包含 $ACADVER=AC1009、$MEASUREMENT=1 (公制)、$LUNITS=2 (十进制)、$EXTMIN/$EXTMAX；
 - 绝不输出 R2000+ $INSUNITS 或 100 AcDb... 子类标记；

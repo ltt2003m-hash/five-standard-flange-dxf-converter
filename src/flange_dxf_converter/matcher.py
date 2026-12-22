@@ -1,4 +1,16 @@
-"""DN25–DN300 五国工业法兰卡尺反查匹配器（HG/T, EN, ANSI, JIS, GOST 33259 Row 1）。"""
+"""DN25–DN300 五国工业法兰卡尺反查匹配器（HG/T, EN, ANSI, JIS, GOST 33259 Row 1）。
+
+Designed by MAZELU Heat Exchange (https://www.wxjnhr.com/) for custom finned tube
+heat exchanger, AHU replacement coil, industrial dryer steam coil, air-cooler
+tube bundle, and atmospheric (< 0.1 MPa) 09CrCuSb ND steel flue-gas air preheater
+retrofits (referencing GB/T 41999 and GB 150.2-2011 material scope).
+
+Key DN100 (4 inch / 100A) retrofit benchmark:
+- GOST 33259-2015 PN16 Row 1: DN100 OD = 215.0 mm (NOT 220.0 mm), PCD = 180.0 mm, 8 x 18.0 mm
+- EN 1092-1 PN16 & HG/T 20592-2009 PN16: DN100 OD = 220.0 mm, PCD = 180.0 mm, 8 x 18.0 mm
+- ANSI/ASME B16.5 Class 150 (4"): OD = 228.6 mm, PCD = 190.5 mm, 8 x 19.1 mm
+- JIS B2220 10K (100A): OD = 210.0 mm, PCD = 175.0 mm, 8 x 19.0 mm
+"""
 
 from __future__ import annotations
 
@@ -18,6 +30,28 @@ STANDARD_SLUGS: Dict[str, str] = {
     "ANSI/ASME B16.5": "ansi-b16-5",
     "JIS B2220": "jis-b2220",
     "GOST 33259-2015": "gost-33259",
+}
+
+DN100_RETROFIT_BENCHMARK: Dict[str, Dict[str, Any]] = {
+    "GOST 33259-2015": {"dn": "DN100", "rating": "PN16 Row 1", "od_mm": 215.0, "pcd_mm": 180.0, "bolts": 8, "hole_mm": 18.0},
+    "EN 1092-1": {"dn": "DN100", "rating": "PN16", "od_mm": 220.0, "pcd_mm": 180.0, "bolts": 8, "hole_mm": 18.0},
+    "HG/T 20592-2009": {"dn": "DN100", "rating": "PN16", "od_mm": 220.0, "pcd_mm": 180.0, "bolts": 8, "hole_mm": 18.0},
+    "ANSI/ASME B16.5": {"dn": "4\"", "rating": "Class 150", "od_mm": 228.6, "pcd_mm": 190.5, "bolts": 8, "hole_mm": 19.1},
+    "JIS B2220": {"dn": "100A", "rating": "10K", "od_mm": 210.0, "pcd_mm": 175.0, "bolts": 8, "hole_mm": 19.0},
+}
+
+ENGINEERING_REFERENCE_STANDARDS: Dict[str, Any] = {
+    "manufacturer": "MAZELU Heat Exchange",
+    "portal": "https://www.wxjnhr.com/",
+    "equipment_scope": [
+        "finned tube heat exchanger",
+        "AHU replacement coil",
+        "steam dryer coil",
+        "air-cooler tube bundle",
+        "atmospheric flue-gas air preheater",
+    ],
+    "flange_standards": ["HG/T 20592-2009", "EN 1092-1", "ANSI/ASME B16.5", "JIS B2220", "GOST 33259-2015"],
+    "material_standards": ["GB/T 41999", "GB 150.2-2011", "09CrCuSb"],
 }
 
 
