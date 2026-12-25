@@ -108,3 +108,77 @@ def test_cli_generate_and_match(tmp_path: Path, capsys):
     assert rc_m == 0
     captured = capsys.readouterr()
     assert "GOST 33259-2015" in captured.out
+
+
+def test_pipe_blocked_chord_to_pcd_and_geometry_guard():
+    from flange_dxf_converter import chord_to_pcd_mm
+    chord_180_8 = round(180.0 * math.sin(math.pi / 8.0), 3)
+    assert abs(chord_to_pcd_mm(chord_180_8, 8) - 180.0) <= 0.05
+    hits = match_flange_caliper(od_mm=215.0, adjacent_hole_mm=chord_180_8, bolt_count=8, bolt_hole_mm=18.0)
+    assert hits[0]["dn"] == "DN100" and hits[0]["standard"] == "GOST 33259-2015"
+    with pytest.raises(ValueError):
+        match_flange_caliper(od_mm=195.0, pcd_mm=180.0, bolt_count=8, bolt_hole_mm=18.0)
+
+
+def test_dn65_en1092_8_bolts_and_html_ssot_parity():
+    import json
+    import re
+
+    records = load_flange_records()
+    idx = {(r["dn"], r["standard"]): r for r in records}
+    assert idx[("DN65", "EN 1092-1")]["bolt_count"] == 8
+    assert "8" in idx[("DN65", "EN 1092-1")]["notes"]
+
+    with (DATA_DIR / "global_flange_dimensions_dn25_dn300_5std.csv").open("r", encoding="utf-8", newline="") as fh:
+        csv_idx = {(r["dn"], r["standard"]): r for r in csv.DictReader(fh)}
+    assert int(csv_idx[("DN65", "EN 1092-1")]["bolt_count"]) == 8
+
+    html_path = Path(__file__).resolve().parent.parent / "index.html"
+    html = html_path.read_text(encoding="utf-8")
+    assert "runMatcher" not in html
+    assert "\\'f_bolts\\'" not in html
+    assert '"LAYER","2","0"' in html
+    assert "3-Step Buyer Guide" in html
+    assert 'data-preset="en65"' in html
+    assert "currentTopRecord = null" in html
+    assert "if (!targetRec)" in html
+    assert "navigator.clipboard.writeText(txt)" in html
+
+    m = re.search(r"const FLANGE_DATA = (\[.*?\]);", html, re.S)
+    assert m is not None
+    html_records = json.loads(m.group(1))
+    assert len(html_records) == 60
+    html_idx = {(r["dn"], r["standard"]): r for r in html_records}
+    assert html_idx[("DN65", "EN 1092-1")]["bolt_count"] == 8
+    for key, rec in idx.items():
+        assert html_idx[key]["bolt_count"] == rec["bolt_count"]
+        assert html_idx[key]["od_mm"] == rec["od_mm"]
+        assert html_idx[key]["pcd_mm"] == rec["pcd_mm"]
+
+
+def test_matcher_rejects_bool_nan_inf_and_nonpositive():
+    from flange_dxf_converter import chord_to_pcd_mm
+
+    with pytest.raises(ValueError):
+        match_flange_caliper(od_mm=True, pcd_mm=180.0)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        match_flange_caliper(od_mm=float("nan"))
+    with pytest.raises(ValueError):
+        match_flange_caliper(pcd_mm=float("inf"))
+    with pytest.raises(ValueError):
+        match_flange_caliper(bolt_count=2)
+    with pytest.raises(ValueError):
+        match_flange_caliper(top_k=True)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        chord_to_pcd_mm(float("nan"), 8)
+    with pytest.raises(ValueError):
+        chord_to_pcd_mm(68.9, True)  # type: ignore[arg-type]
+
+
+def test_validate_r12_dxf_requires_layer_zero():
+    records = load_flange_records()
+    dxf = generate_single_flange_dxf(records[0])
+    assert "0" in validate_r12_dxf(dxf)["layers"]
+    broken = dxf.replace("0\nLAYER\n2\n0\n70\n0\n62\n7\n6\nCONTINUOUS\n", "")
+    with pytest.raises(ValueError, match="layer '0'"):
+        validate_r12_dxf(broken)

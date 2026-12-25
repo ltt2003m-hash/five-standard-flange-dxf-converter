@@ -15,6 +15,7 @@ Key DN100 (4 inch / 100A) retrofit benchmark:
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -86,6 +87,31 @@ def _retrofit_trap_alerts(rec: Dict[str, Any]) -> List[str]:
     return alerts
 
 
+def _ensure_positive_float(val: Any, field: str) -> float:
+    if isinstance(val, bool):
+        raise ValueError(f"{field} must be a positive number, got boolean.")
+    num = float(val)
+    if not math.isfinite(num) or num <= 0.0:
+        raise ValueError(f"{field} must be a finite positive number (> 0), got {val!r}.")
+    return num
+
+
+def _ensure_positive_int(val: Any, field: str, min_val: int = 1) -> int:
+    if isinstance(val, bool):
+        raise ValueError(f"{field} must be an integer >= {min_val}, got boolean.")
+    num = float(val)
+    if not math.isfinite(num) or int(num) != num or int(num) < min_val:
+        raise ValueError(f"{field} must be an integer >= {min_val}, got {val!r}.")
+    return int(num)
+
+
+def chord_to_pcd_mm(adjacent_hole_mm: float, bolt_count: int) -> float:
+    """当管道穿过法兰中心阻挡卡尺测量对角孔距时，用相邻两孔中心距弦长 L 与孔数 N 反算节圆直径 PCD。"""
+    chord = _ensure_positive_float(adjacent_hole_mm, "adjacent_hole_mm")
+    bolts = _ensure_positive_int(bolt_count, "bolt_count", min_val=3)
+    return round(chord / math.sin(math.pi / bolts), 2)
+
+
 def match_flange_caliper(
     od_mm: Optional[float] = None,
     pcd_mm: Optional[float] = None,
@@ -95,8 +121,29 @@ def match_flange_caliper(
     standard: Optional[str] = None,
     top_k: int = 5,
     data_file: Optional[Path] = None,
+    adjacent_hole_mm: Optional[float] = None,
 ) -> List[Dict[str, Any]]:
     """根据实测卡尺尺寸（OD / PCD / 孔数 / 孔径）加权评分并排序匹配五国法兰标准。"""
+    top_k_val = _ensure_positive_int(top_k, "top_k", min_val=1)
+    if od_mm is not None:
+        od_mm = _ensure_positive_float(od_mm, "od_mm")
+    if pcd_mm is not None:
+        pcd_mm = _ensure_positive_float(pcd_mm, "pcd_mm")
+    if bolt_count is not None:
+        bolt_count = _ensure_positive_int(bolt_count, "bolt_count", min_val=3)
+    if bolt_hole_mm is not None:
+        bolt_hole_mm = _ensure_positive_float(bolt_hole_mm, "bolt_hole_mm")
+    if dn_mm is not None:
+        dn_mm = _ensure_positive_int(dn_mm, "dn_mm", min_val=1)
+    if adjacent_hole_mm is not None:
+        adjacent_hole_mm = _ensure_positive_float(adjacent_hole_mm, "adjacent_hole_mm")
+
+    if pcd_mm is None and adjacent_hole_mm is not None and bolt_count is not None:
+        pcd_mm = chord_to_pcd_mm(adjacent_hole_mm, bolt_count)
+    if od_mm is not None and pcd_mm is not None and bolt_hole_mm is not None and (pcd_mm + bolt_hole_mm >= od_mm):
+        raise ValueError(f"Invalid caliper geometry: PCD ({pcd_mm} mm) + hole ({bolt_hole_mm} mm) must be < OD ({od_mm} mm).")
+    if od_mm is not None and pcd_mm is not None and pcd_mm >= od_mm:
+        raise ValueError(f"Invalid caliper geometry: PCD ({pcd_mm} mm) must be < OD ({od_mm} mm).")
     records = load_flange_records(data_file)
     candidates = records
 
@@ -169,7 +216,7 @@ def match_flange_caliper(
         )
 
     scored.sort(key=lambda x: (x["penalty_score"], x["dn_mm"], x["standard"]))
-    return scored[: max(1, int(top_k))]
+    return scored[:top_k_val]
 
 
 def compare_dn_standards(dn_mm: int, data_file: Optional[Path] = None) -> Dict[str, Any]:

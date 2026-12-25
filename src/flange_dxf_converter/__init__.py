@@ -11,6 +11,7 @@ from .matcher import (
     ENGINEERING_REFERENCE_STANDARDS,
     compare_dn_standards,
     load_flange_records,
+    chord_to_pcd_mm,
     match_flange_caliper,
 )
 
@@ -18,6 +19,7 @@ __all__ = [
     "DN100_RETROFIT_BENCHMARK",
     "ENGINEERING_REFERENCE_STANDARDS",
     "load_flange_records",
+    "chord_to_pcd_mm",
     "match_flange_caliper",
     "compare_dn_standards",
     "standard_slug",

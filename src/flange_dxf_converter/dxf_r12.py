@@ -295,6 +295,7 @@ def validate_r12_dxf(dxf_text: str) -> Dict[str, Any]:
     circles: List[Dict[str, Any]] = []
     texts: List[str] = []
     sections: List[str] = []
+    layers: List[str] = []
     has_endtab = False
     blocks_pairs: List[Tuple[str, str]] = []
 
@@ -316,6 +317,14 @@ def validate_r12_dxf(dxf_text: str) -> Dict[str, Any]:
             header_vars[val] = pairs[i + 1][1]
         elif section_name == "TABLES" and code == "0" and val == "ENDTAB":
             has_endtab = True
+        elif section_name == "TABLES" and code == "0" and val == "LAYER":
+            j = i + 1
+            while j < len(pairs) and pairs[j][0] != "0":
+                if pairs[j][0] == "2":
+                    layers.append(pairs[j][1])
+                j += 1
+            i = j
+            continue
         elif section_name == "BLOCKS":
             blocks_pairs.append((code, val))
         elif section_name == "ENTITIES" and code == "0" and val == "CIRCLE":
@@ -351,8 +360,12 @@ def validate_r12_dxf(dxf_text: str) -> Dict[str, Any]:
         raise ValueError(f"Expected $MEASUREMENT=1, got {header_vars.get('$MEASUREMENT')!r}")
     if header_vars.get("$LUNITS") != "2":
         raise ValueError(f"Expected $LUNITS=2, got {header_vars.get('$LUNITS')!r}")
+    if "$EXTMIN" not in header_vars or "$EXTMAX" not in header_vars:
+        raise ValueError("Missing $EXTMIN or $EXTMAX in HEADER.")
     if not has_endtab:
         raise ValueError("Missing ENDTAB inside TABLES section.")
+    if "0" not in layers:
+        raise ValueError("Missing base layer '0' in TABLES LAYER table.")
     if blocks_pairs:
         raise ValueError(f"BLOCKS section must be empty, found: {blocks_pairs}")
     for req in ("HEADER", "TABLES", "BLOCKS", "ENTITIES"):
@@ -362,6 +375,7 @@ def validate_r12_dxf(dxf_text: str) -> Dict[str, Any]:
     return {
         "valid": True,
         "acadver": header_vars["$ACADVER"],
+        "layers": layers,
         "circles": circles,
         "texts": texts,
     }
