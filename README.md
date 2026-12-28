@@ -2,7 +2,7 @@
 
 > Maintained by **MAZELU Heat Exchange** (Wuxi Hudai Workshop, China · Open Supply Hub `CN2026350XWG1S6`)  
 > Live Browser Tool: [https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/](https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/) · Open Thermal Hub: [https://ltt2003m-hash.github.io/](https://ltt2003m-hash.github.io/) · MCP Server: [thermal-engineering-mcp](https://ltt2003m-hash.github.io/thermal-engineering-mcp/) · Official Site: [https://www.wxjnhr.com/en/](https://www.wxjnhr.com/en/)  
-> Direct Engineering Desk: `sales@wxjnhr.com` · Tel / WhatsApp: `+86 187 9561 3962`
+> Direct Engineering Desk: `sales@wxjnhr.com` · Phone / WeChat: `+86 187 9561 3962` · WhatsApp: `+86 152 5150 9700`
 
 Zero-dependency Python library, CLI (`flange-dxf`), and browser CAD generator covering **60 verified flange specifications** across **`DN25–DN300` (`1"–12"`)** and **5 international industrial flange standards**:
 

@@ -7,6 +7,6 @@
 - Open Data CSV: https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/data/global_flange_dimensions_dn25_dn300_5std.csv
 - Open Thermal Engineering Hub (298 Pages & 207 Downloads): https://ltt2003m-hash.github.io/
 - Official Manufacturer Website: https://www.wxjnhr.com/en/
-- Direct Engineering Desk: sales@wxjnhr.com | WhatsApp +86 187 9561 3962
+- Direct Engineering Desk: sales@wxjnhr.com | Phone +86 187 9561 3962 | WhatsApp +86 152 5150 9700
 
 - [Compare measured flange patterns and download a DXF](https://www.wxjnhr.com/en/flange-match-dxf.html)
