@@ -184,7 +184,7 @@
       <div class="preset-row" aria-label="Common field presets">
         <span style="font-size:0.86rem;font-weight:700;color:#334155;">常见现场一键示例 (Quick Presets):</span>
         <button type="button" class="btn-preset" data-preset="gost100">老旧俄标 DN100 (OD 215)</button>
-        <button type="button" class="btn-preset" data-preset="en100">常见欧标/国标 DN100 (OD 220)</button>
+        <button type="button" class="btn-preset" data-preset="en100" id="dn100-comparison">DN100: EN vs HG/T · 双候选 (OD 220)</button>
         <button type="button" class="btn-preset" data-preset="en65">现代欧标 DN65 8孔 (OD 185)</button>
         <button type="button" class="btn-preset" data-preset="ansi100">美标 4 寸 (PCD 190.5)</button>
         <button type="button" class="btn-preset" data-preset="chord100">管子挡住尺子？测相邻两孔中心距</button>
@@ -304,8 +304,8 @@
             </select>
           </div>
           <div class="field">
-            <label for="r_flange">Confirmed Flange Spec 已确认法兰规格</label>
-            <input id="r_flange" name="flange" type="text" value="DN100 GOST 33259-2015 PN16 Row 1 (OD 215 mm)">
+            <label for="r_flange">Flange measurements and candidates 法兰实测与待核对候选</label>
+            <input id="r_flange" name="flange" type="text" value="">
           </div>
           <div class="field">
             <label for="r_mat">Whitelist Material 主体材质</label>
@@ -477,6 +477,9 @@
 
     function showStatusError(msg) {
       currentTopRecord = null;
+      document.getElementById("btn-export-dxf").disabled = true;
+      document.getElementById("r_flange").value = "Invalid or incomplete input; remeasure";
+      updateRfq();
       const box = document.getElementById("match-status");
       box.className = "callout callout-error";
       box.innerHTML = `<strong>🛑 输入有误 / 尺寸矛盾：</strong>${msg}`;
@@ -530,28 +533,45 @@
         if (Number.isFinite(bolts)) p += Math.abs(bolts - r.bolt_count) * 40.0;
         if (Number.isFinite(hole)) p += Math.abs(hole - r.bolt_hole_mm) * 2.5;
         return {rec: r, penalty: p};
-      }).sort((a, b) => a.penalty - b.penalty).slice(0, 6);
+      }).sort((a, b) => a.penalty - b.penalty);
 
       if (!scored.length) {
         showStatusError("未找到匹配候选，请重置 DN 筛选条件。");
         return;
       }
 
-      currentTopRecord = scored[0].rec;
-      const topPenalty = scored[0].penalty;
-      renderSvg(currentTopRecord);
-      document.getElementById("r_flange").value = `${currentTopRecord.dn} ${currentTopRecord.standard} ${currentTopRecord.pressure_class} (OD ${currentTopRecord.od_mm} mm, PCD ${currentTopRecord.pcd_mm} mm)`;
-      updateRfq();
-
+      const best = scored[0];
+      const tied = scored.filter(item => item.penalty === best.penalty);
+      const unique = tied.length === 1 && best.penalty === 0;
+      const label = r => [r.dn, r.standard, r.pressure_class].join(" ");
+      const measured = [
+        dn && "DN" + dn, odP.present && "OD " + od + " mm",
+        pcdP.present && "PCD " + pcd + " mm", boltsP.present && bolts + " holes",
+        holeP.present && "hole dia " + hole + " mm"
+      ].filter(Boolean).join(", ");
+      const result = best.penalty !== 0 ? "No exact match / 无精确匹配" :
+        unique ? "One dimensional candidate / 单个尺寸候选" :
+        tied.length + " dimensional candidates / 多个尺寸候选";
+      const candidates = best.penalty === 0 && tied.length <= 6 ?
+        tied.map(item => label(item.rec)).join(" | ") : "Check drawing and markings";
       const statusBox = document.getElementById("match-status");
-      const isExact = topPenalty < 0.05;
-      statusBox.className = isExact ? "callout callout-ok" : "callout";
-      const badge = isExact ? "✅ 完全吻合 (Exact Match)" : `⚠️ 近似推荐 (请核对实测偏差 Δ=${topPenalty.toFixed(1)})`;
-      statusBox.innerHTML = `<strong>${badge}:</strong> ${currentTopRecord.dn} <strong>${currentTopRecord.standard}</strong> (${currentTopRecord.pressure_class}) — ${currentTopRecord.notes}`;
+      statusBox.className = "callout";
+      statusBox.textContent = result + " — " + candidates +
+        ". Verify the standard, facing and rating independently. 尺寸不能证明可互换。";
+      currentTopRecord = unique ? best.rec : null;
+      document.getElementById("btn-export-dxf").disabled = !unique;
+      if (unique) renderSvg(best.rec);
+      else {
+        document.getElementById("flange-svg").innerHTML = "";
+        document.getElementById("svg-caption").textContent =
+          "Compare rows below. DXF exports represent individual reference rows only. 请核对下表后按行导出。";
+      }
+      document.getElementById("r_flange").value = [measured, result, candidates].join("; ");
+      updateRfq();
 
       const tbody = document.getElementById("match-tbody");
       tbody.innerHTML = "";
-      scored.forEach((item, idx) => {
+      scored.slice(0, Math.max(6, tied.length)).forEach((item, idx) => {
         const r = item.rec;
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -631,7 +651,7 @@
       const txt = [
         "MAZELU Heat Exchange — Flange & Custom Replacement RFQ",
         `Equipment Series: ${s}`,
-        `Verified Flange Spec: ${f}`,
+        `Flange measurements / candidates (verify before use): ${f}`,
         `Tube/Fin Material: ${m} | Process: ${p}`,
         `Handing: ${h} | Quantity: ${q} (MOQ 1)`,
         "Pre-Fabrication Deliverable: 2D Approval Drawing before steel cut",
@@ -669,7 +689,8 @@
         () => { btn.textContent = "⚠️ 剪贴板受限，请手动复制下方文本"; }
       );
     });
-    runMatch();
+    if (location.hash === "#dn100-comparison") applyPreset("en100");
+    else runMatch();
     updateRfq();
   </script>
 </body>
