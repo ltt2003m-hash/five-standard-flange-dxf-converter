@@ -12,6 +12,7 @@ from flange_dxf_converter import (
     generate_single_flange_dxf,
     load_flange_records,
     match_flange_caliper,
+    standard_slug,
     validate_r12_dxf,
 )
 from flange_dxf_converter.cli import main as cli_main
@@ -44,7 +45,7 @@ def test_caliper_matching_gost_vs_en_dn100():
 
 
 def test_caliper_matching_ansi_dn80_four_bolts():
-    hits = match_flange_caliper(od_mm=190.5, pcd_mm=152.4, bolt_count=4, top_k=2)
+    hits = match_flange_caliper(od_mm=190.5, pcd_mm=152.4, bolt_count=4, bolt_hole_mm=19.1, top_k=2)
     assert hits[0]["dn"] == "DN80"
     assert hits[0]["standard"] == "ANSI/ASME B16.5"
     assert hits[0]["exact_caliper_match"] is True
@@ -73,8 +74,9 @@ def test_all_60_single_flange_r12_dxf_geometry_and_grammar():
         bolt_c = [c for c in circles if c["layer"] == "BOLTS"]
 
         assert len(od_c) == 1 and abs(od_c[0]["r"] * 2.0 - rec["od_mm"]) <= 0.001
-        assert len(bore_c) == 1 and abs(bore_c[0]["r"] * 2.0 - rec["dn_mm"]) <= 0.001
-        assert len(pcd_c) == 1 and abs(pcd_c[0]["r"] * 2.0 - rec["pcd_mm"]) <= 0.001
+        assert not bore_c and not pcd_c
+        assert len(circles) == 1 + rec["bolt_count"]
+        assert_reference_notes(dxf, parsed)
         assert len(bolt_c) == rec["bolt_count"]
 
         for bc in bolt_c:
@@ -93,13 +95,28 @@ def test_all_12_overlay_dxf_valid(dn_mm: int):
     dxf = generate_overlay_flange_dxf(dn_mm, records)
     parsed = validate_r12_dxf(dxf)
     assert parsed["acadver"] == "AC1009"
-    assert len(parsed["circles"]) > 10
+    group = [r for r in records if r["dn_mm"] == dn_mm]
+    assert len(parsed["circles"]) == sum(1 + r["bolt_count"] for r in group)
+    assert_reference_notes(dxf, parsed)
+    for r in group:
+        layer = "STD_" + standard_slug(r["standard"]).upper().replace("-", "_")
+        circles = [c for c in parsed["circles"] if c["layer"] == layer]
+        assert len(circles) == r["bolt_count"] + 1
+        assert circles[0]["cx"] == circles[0]["cy"] == 0
+        assert circles[0]["r"] * 2 == r["od_mm"]
+        for i, hole in enumerate(circles[1:]):
+            angle = math.pi * (2*i+1) / r["bolt_count"]
+            assert hole["r"] * 2 == r["bolt_hole_mm"]
+            assert hole["cx"] == pytest.approx(r["pcd_mm"]/2 * math.cos(angle), abs=0.0001)
+            assert hole["cy"] == pytest.approx(r["pcd_mm"]/2 * math.sin(angle), abs=0.0001)
 
 
 def test_cli_generate_and_match(tmp_path: Path, capsys):
     out_file = tmp_path / "dn100-gost.dxf"
     rc = cli_main(["dxf", "--dn", "100", "--standard", "gost-33259", "--out", str(out_file)])
     assert rc == 0
+    assert not out_file.exists()
+    out_file = tmp_path / "dn100-gost-reference.dxf"
     assert out_file.is_file()
     parsed = validate_r12_dxf(out_file.read_text(encoding="ascii"))
     assert parsed["valid"] is True
@@ -140,7 +157,8 @@ def test_dn65_en1092_8_bolts_and_html_ssot_parity():
     assert '"LAYER","2","0"' in html
     assert "3-Step Buyer Guide" in html
     assert 'data-preset="en65"' in html
-    assert "currentTopRecord = null" in html
+    assert "currentMatch = null" in html
+    assert "发给工厂下料" not in html and "蓝图" not in html
     assert "if (!targetRec)" in html
     assert "navigator.clipboard.writeText(txt)" in html
 
@@ -182,3 +200,57 @@ def test_validate_r12_dxf_requires_layer_zero():
     broken = dxf.replace("0\nLAYER\n2\n0\n70\n0\n62\n7\n6\nCONTINUOUS\n", "")
     with pytest.raises(ValueError, match="layer '0'"):
         validate_r12_dxf(broken)
+
+
+def assert_reference_notes(dxf, parsed):
+    import re
+
+    assert dxf.isascii()
+    assert not {"BORE", "PCD"}.intersection(parsed["layers"])
+    assert "NOT FOR FABRICATION" in parsed["texts"][0]
+    chinese = re.sub(r"\\U\+([0-9A-F]{4})", lambda m: chr(int(m[1], 16)), parsed["texts"][1])
+    assert chinese == "仅供核对孔位，禁止下料或加工"
+    radius = max(c["r"] for c in parsed["circles"])
+    for text in dxf.split("0\nTEXT\n8\nTEXT\n")[1:]:
+        values = text.splitlines()
+        assert float(values[3]) + float(values[7]) < -radius
+
+
+def test_export_rejects_approximate_partial_and_implicit_chord_results():
+    for hit in (
+        match_flange_caliper(215.0001, 180, 8, 18)[0],
+        match_flange_caliper(215, 180, 8)[0],
+        match_flange_caliper(215, None, 8, 18, adjacent_hole_mm=68.883)[0],
+        match_flange_caliper(215, 180, 8, 18)[1],
+    ):
+        assert not hit["exact_caliper_match"]
+        with pytest.raises(ValueError):
+            generate_single_flange_dxf(hit, verified_standard=hit["standard"])
+    assert not match_flange_caliper(215, 180, 8, 18, dn_mm=999)
+    assert not match_flange_caliper(215, 180, 8, 18, standard="not-a-standard")
+    with pytest.raises(ValueError):
+        match_flange_caliper(215, 180, 8, 18, adjacent_hole_mm=40)
+    with pytest.raises(ValueError):
+        generate_single_flange_dxf(load_flange_records()[0], bore_mm=25)
+
+
+def test_top_k_and_standard_filter_do_not_hide_an_ambiguous_match():
+    hit = match_flange_caliper(220, 180, 8, 18, standard="en1092-1", top_k=1)[0]
+    assert hit["exact_candidate_count"] == 2
+    for value in (None, "HG/T 20592-2009", ""):
+        with pytest.raises(ValueError):
+            generate_single_flange_dxf(hit, verified_standard=value)
+    assert "EN 1092-1" in generate_single_flange_dxf(hit, verified_standard="EN 1092-1")
+    with pytest.raises(ValueError):
+        generate_overlay_flange_dxf(100, match_flange_caliper(220, 180, 8, 18, dn_mm=100))
+    hit["od_mm"] = 215
+    with pytest.raises(ValueError):
+        generate_single_flange_dxf(hit, verified_standard="EN 1092-1")
+
+
+def test_cli_catalog_uses_full_id_and_rejects_invalid_output(tmp_path):
+    for standard in ("", "1", "gost", "wrong"):
+        assert cli_main(["dxf", "--dn", "100", "--standard", standard,
+                         "--out", str(tmp_path / "reference.dxf")]) == 2
+    assert cli_main(["dxf", "--overlay", "--dn", "999", "--out", str(tmp_path / "ref.dxf")]) == 2
+    assert not list(tmp_path.iterdir())

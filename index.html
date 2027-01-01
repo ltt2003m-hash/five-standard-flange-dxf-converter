@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Five-Standard Flange DXF Converter (DN25-DN300 R12 AC1009) — Wuxi Heat Exchanger Retrofit | MAZELU Heat Exchange</title>
-  <meta name="description" content="Free browser-based DN25-DN300 5-standard industrial flange caliper matcher and AutoCAD R12 (AC1009) 1:1 mm DXF generator for custom finned tube heat exchanger, AHU replacement coil, and 09CrCuSb ND steel retrofits by MAZELU Heat Exchange (玛泽路换热, Wuxi Hudai Workshop).">
+  <meta name="description" content="Free browser-based DN25-DN300 5-standard industrial flange caliper matcher and AutoCAD R12 (AC1009) bolt-pattern reference DXF generator (not for fabrication) for custom finned tube heat exchanger, AHU replacement coil, and 09CrCuSb ND steel retrofits by MAZELU Heat Exchange (玛泽路换热, Wuxi Hudai Workshop).">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/">
   <script type="application/ld+json">
@@ -25,6 +25,7 @@
     {
       "@type": "SoftwareApplication",
       "name": "Five-Standard Flange DXF Converter (DN25-DN300)",
+      "description": "Compares four measured dimensions with reference rows. DXF shows OD and bolt holes only. Not for fabrication.",
       "applicationCategory": "EngineeringApplication",
       "operatingSystem": "Web Browser, Python 3.9+",
       "url": "https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/",
@@ -98,6 +99,11 @@
       padding: 14px 16px; margin: 14px 0;
     }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    .verify-row { display: block; min-width: 12em; font-size: .85rem; }
+    .verify-row input { width: auto; min-height: 0; }
+    #flange-svg { max-width: 100%; height: auto; }
+    .grid-2 > div, fieldset { min-width: 0; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 44px; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 0.92rem;
@@ -114,7 +120,7 @@
       font: inherit; font-size: max(1rem, 1em); min-height: 44px; padding: 8px 10px;
       border: 1px solid #767676; border-radius: 6px; background: #fff; color: var(--ink);
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; align-items: start; }
     .table-wrapper {
       overflow: auto; max-inline-size: 100%; max-block-size: min(520px, 75vh);
       border: 1px solid var(--line); border-radius: 8px; container-type: inline-size;
@@ -154,31 +160,30 @@
     <section class="card hero">
       <div class="meta-bar">
         <span>Maintained by: <strong>MAZELU Heat Exchange</strong></span>
-        <span>Updated: <time datetime="2026-12-22">2026-12-22</time></span>
+        <span>Updated: <time datetime="2027-01-02">2027-01-02</time></span>
         <span>Workshop: Wuxi Hudai, China (<code>CN2026350XWG1S6</code>)</span>
         <span>Email: <a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> | WhatsApp: <a href="https://wa.me/8615251509700">+86 152 5150 9700</a></span>
       </div>
       <h1>DN25–DN300 Five-Standard Flange Caliper Matcher &amp; AutoCAD R12 DXF Converter</h1>
-<p><a href="https://www.wxjnhr.com/en/flange-match-dxf.html">Compare measured flange patterns and download a DXF →</a></p>
+<p><a href="https://www.wxjnhr.com/en/flange-match-dxf.html">Compare measured flange patterns on the main site →</a></p>
       <div class="bluf">
-        <strong>Engineering Lead:</strong> Maintained by <strong>MAZELU Heat Exchange</strong> (<a href="https://www.wxjnhr.com/en/factory.html">Wuxi Hudai Workshop, Jiangsu, China</a> · <a href="https://www.wxjnhr.com/en/trust.html">Entity &amp; Trust Ledger</a>) for <strong>custom replacement</strong> heat exchangers, <strong>no-drawing field survey</strong> coils, and <strong>flange</strong> retrofits without OEM drawings. Match caliper OD, PCD, bolt count, and hole diameter across <code>HG/T 20592-2009</code>, <code>EN 1092-1</code>, <code>ANSI/ASME B16.5</code>, <code>JIS B2220</code>, and <code>GOST 33259-2015 Row 1</code>, then export 1:1 mm AutoCAD R12 (<code>AC1009</code>) <code>.dxf</code> blueprints compatible with <strong>AutoCAD, FreeCAD, and SolidWorks</strong> and upload-ready for <strong>GrabCAD, TraceParts, and 3D ContentCentral</strong>.
+        <strong>Engineering Lead:</strong> Maintained by <strong>MAZELU Heat Exchange</strong> (<a href="https://www.wxjnhr.com/en/factory.html">Wuxi Hudai Workshop, Jiangsu, China</a> · <a href="https://www.wxjnhr.com/en/trust.html">Entity &amp; Trust Ledger</a>) for <strong>custom replacement</strong> heat exchangers, <strong>no-drawing field survey</strong> coils, and <strong>flange</strong> retrofits without OEM drawings. Match caliper OD, PCD, bolt count, and hole diameter across <code>HG/T 20592-2009</code>, <code>EN 1092-1</code>, <code>ANSI/ASME B16.5</code>, <code>JIS B2220</code>, and <code>GOST 33259-2015 Row 1</code>. The R12 DXF shows the outer diameter and bolt holes for comparison. It omits the bore and uses an assumed hole orientation. <strong>Reference only. Not for fabrication.</strong>
       </div>
       <div class="btn-row">
         <a class="btn btn-primary" href="data/global_flange_dimensions_dn25_dn300_5std.csv" download>Download 60-Row Flange CSV</a>
-        <a class="btn" href="https://ltt2003m-hash.github.io/downloads/index.html">All 72 DXF / 63 STL / 63 SCAD Packs</a>
         <a class="btn" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/">Thermal Engineering MCP Server</a>
         <a class="btn btn-wa" href="https://wa.me/8615251509700">WhatsApp (+86 152 5150 9700)</a>
       </div>
     </section>
 
     <section class="card">
-      <h2>1. Interactive Caliper Reverse Matcher &amp; Instant R12 DXF Exporter (法兰卡尺反查与 R12 DXF 一键导出)</h2>
+      <h2>1. Interactive Caliper Reverse Matcher &amp; R12 reference DXF (法兰卡尺反查与孔位示意图)</h2>
       <div class="guide-box" aria-label="3-Step Quick Guide for Buyers">
         <strong>普通采购 3 步快速上手 (3-Step Buyer Guide — No CAD Background Needed):</strong>
         <ol>
-          <li><strong>第 1 步 · 量尺寸或点下方示例：</strong>用卷尺/卡尺量法兰<strong>外圈总直径 (OD)</strong>、<strong>两颗对角螺丝孔中心距 (PCD)</strong> 和<strong>孔数</strong>（管子挡住拉不直尺子？量相邻两孔中心距 <code>L</code> 自动算）。</li>
-          <li><strong>第 2 步 · 核对蓝图与陷阱提示：</strong>右侧自动按 1:1 比例画孔位，并提示俄标/欧标/美标/日标尺寸陷阱（如 DN100 俄标外径 215 mm vs 国标/欧标 220 mm）。</li>
-          <li><strong>第 3 步 · 直接下载图纸或发询盘：</strong>无需安装 AutoCAD，直接点“下载 1:1 R12 DXF 图纸”发给工厂下料，或下方一键生成询盘文本。</li>
+          <li>实测外径 OD、对角孔中心距 PCD、孔数和单孔直径。相邻孔距只能估算 PCD。DN 是公称通径，不能当内孔直径使用。</li>
+          <li>四项实测值全部相同才可导出。若有多个候选，请从原图或标记核对标准、等级和密封面，选中相应行并确认。无法区分时请保留待核状态。</li>
+          <li>DXF 仅供核对外径和孔位，不含内孔。图示孔位假设跨中布置，不能证明可互换。<strong>禁止用于下料、钻孔或生产。</strong></li>
         </ol>
       </div>
       <div class="preset-row" aria-label="Common field presets">
@@ -237,22 +242,22 @@
               </div>
               <div class="btn-row">
                 <button class="btn btn-primary" type="submit">Match Standard &amp; Preview (匹配标准并预览)</button>
-                <button class="btn" type="button" id="btn-export-dxf">Download Matched R12 DXF (下载 1:1 DXF 图纸)</button>
+                <button class="btn" type="button" id="btn-export-dxf" disabled>Download reference DXF · 下载孔位示意图</button>
               </div>
             </fieldset>
           </form>
           <div id="match-status" class="callout" role="status" aria-live="polite" style="margin-top:14px;"></div>
         </div>
         <div style="text-align:center;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fafcff;">
-          <strong style="display:block;margin-bottom:6px;">1:1 Scaled Top-Match Blueprint Preview</strong>
-          <svg id="flange-svg" viewBox="0 0 320 320" width="280" height="280" role="img" aria-label="Matched flange engineering blueprint"></svg>
+          <strong style="display:block;margin-bottom:6px;">Bolt pattern only · 孔位示意，禁止加工</strong>
+          <svg id="flange-svg" viewBox="0 0 320 320" width="280" height="280" role="img" aria-label="Reference bolt pattern without a bore"></svg>
           <p id="svg-caption" style="font-size:0.84rem;color:var(--muted);margin:6px 0 0;"></p>
         </div>
       </div>
 
       <div tabindex="0" role="region" aria-labelledby="cap-matches" class="table-wrapper" style="margin-top:16px;">
         <table>
-          <caption id="cap-matches" style="text-align:left;font-weight:700;padding:8px 10px;">Top Caliper Matches &amp; Direct R12 (AC1009) DXF Export</caption>
+          <caption id="cap-matches" style="text-align:left;font-weight:700;padding:8px 10px;">Measured dimensions vs. reference patterns · 仅精确匹配行可导出</caption>
           <thead>
             <tr>
               <th>DN</th>
@@ -272,7 +277,7 @@
 
     <section class="card">
       <h2>2. Equipment Context &amp; Cross-Standard Retrofit Notes</h2>
-      <p>Multi-standard flanges connect custom <a href="https://www.wxjnhr.com/en/equipment/sac.html">SAC AHU surface air coolers</a>, <a href="https://www.wxjnhr.com/en/equipment/srh.html">SRH steam air heaters</a>, <a href="https://www.wxjnhr.com/en/equipment/acc.html">ACC air-cooler tube bundles</a>, and <a href="https://www.wxjnhr.com/en/equipment/fgc.html">FGC flue-gas recovery units</a>. All custom replacement bundles operate strictly within atmospheric / &lt; 0.1 MPa or buyer-confirmed 2D GA drawing limits (EU scope limited to PED 2014/68/EU Art. 4(3) SEP without CE marking). We aim to return a budgetary quote within 1 working day and a 2D confirmation drawing before fabrication; pressure-hold logs, MTR, and third-party witness are available per project specification / on request.</p>
+      <p>Multi-standard flanges connect custom <a href="https://www.wxjnhr.com/en/equipment/sac.html">SAC AHU surface air coolers</a>, <a href="https://www.wxjnhr.com/en/equipment/srh.html">SRH steam air heaters</a>, <a href="https://www.wxjnhr.com/en/equipment/acc.html">ACC air-cooler tube bundles</a>, and <a href="https://www.wxjnhr.com/en/equipment/fgc.html">FGC flue-gas recovery units</a>. Request an independent dimensioned drawing and verify bore, facing, angular orientation, tolerances and service requirements with the supplier. The reference DXF does not authorize manufacturing.</p>
       <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-traps">
         <table>
           <caption id="cap-traps" style="text-align:left;font-weight:700;padding:8px 10px;">Critical DN25–DN300 Retrofit Mismatch Traps</caption>
@@ -290,8 +295,8 @@
     </section>
 
     <section class="card">
-      <h2>3. 30-Second Zero-Friction Replacement Flange &amp; Coil RFQ Generator</h2>
-      <form id="rfq-form" aria-label="30-Second RFQ Generator">
+      <h2>3. Replacement Flange &amp; Coil RFQ Generator</h2>
+      <form id="rfq-form" aria-label="RFQ Generator">
         <div class="form-grid">
           <div class="field">
             <label for="r_series">Equipment Series 设备类型</label>
@@ -336,7 +341,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="r_qty">Quantity 采购数量 (MOQ &gt;= 1)</label>
+            <label for="r_qty">Quantity 采购数量</label>
             <input id="r_qty" name="qty" type="number" min="1" value="1">
           </div>
         </div>
@@ -352,7 +357,7 @@
 
     <section class="card">
       <h2>4. 中文工程对照 · 玛泽路换热（表冷器 / 蒸汽盘管 / 工业空冷器法兰匹配）</h2>
-      <p>面向<strong>表冷器</strong>（<code>AHU replacement coil</code>）、<strong>蒸汽盘管</strong>、<strong>工业空冷器</strong>及常压（<code>&lt; 0.1 MPa</code>）<code>09CrCuSb</code> ND 钢（参照 <code>GB/T 41999</code>、<code>GB 150.2-2011</code>）烟气预热器无图替换场景：下料前先用卡尺复核法兰外径 <code>OD</code>、中心距 <code>PCD</code> 与孔数，重点区分 <code>DN100</code> 下 <strong>GOST 33259-2015（OD = 215.0 mm）</strong> 与 <strong>EN 1092-1 / HG/T 20592（OD = 220.0 mm）</strong>。中文官网：<a href="https://www.wxjnhr.com/">https://www.wxjnhr.com/</a> · 联系邮箱：<a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> · 电话：<code>+86 187 9561 3962</code>。</p>
+      <p>面向<strong>表冷器</strong>（<code>AHU replacement coil</code>）、<strong>蒸汽盘管</strong>、<strong>工业空冷器</strong>及常压（<code>&lt; 0.1 MPa</code>）<code>09CrCuSb</code> ND 钢（参照 <code>GB/T 41999</code>、<code>GB 150.2-2011</code>）烟气预热器无图替换场景：请用卡尺复核法兰外径 <code>OD</code>、中心距 <code>PCD</code>、孔数与孔径，重点区分 <code>DN100</code> 下 <strong>GOST 33259-2015（OD = 215.0 mm）</strong> 与 <strong>EN 1092-1 / HG/T 20592（OD = 220.0 mm）</strong>。中文官网：<a href="https://www.wxjnhr.com/">https://www.wxjnhr.com/</a> · 联系邮箱：<a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> · 电话：<code>+86 187 9561 3962</code>。</p>
     </section>
   </main>
 
@@ -364,49 +369,51 @@
 
   <script>
     const FLANGE_DATA = [{"dn": "DN25", "dn_mm": 25, "nps_inch": "1\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 115.0, "pcd_mm": 85.0, "bolt_count": 4, "bolt_hole_mm": 14.0, "notes": "EN/HG/GOST share 85 mm PCD; ANSI 79.4 mm & JIS 90 mm do NOT mate."}, {"dn": "DN25", "dn_mm": 25, "nps_inch": "1\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 115.0, "pcd_mm": 85.0, "bolt_count": 4, "bolt_hole_mm": 14.0, "notes": "EN/HG/GOST share 85 mm PCD; ANSI 79.4 mm & JIS 90 mm do NOT mate."}, {"dn": "DN25", "dn_mm": 25, "nps_inch": "1\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 108.0, "pcd_mm": 79.4, "bolt_count": 4, "bolt_hole_mm": 15.9, "notes": "EN/HG/GOST share 85 mm PCD; ANSI 79.4 mm & JIS 90 mm do NOT mate."}, {"dn": "DN25", "dn_mm": 25, "nps_inch": "25A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 125.0, "pcd_mm": 90.0, "bolt_count": 4, "bolt_hole_mm": 19.0, "notes": "EN/HG/GOST share 85 mm PCD; ANSI 79.4 mm & JIS 90 mm do NOT mate."}, {"dn": "DN25", "dn_mm": 25, "nps_inch": "1\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 115.0, "pcd_mm": 85.0, "bolt_count": 4, "bolt_hole_mm": 14.0, "notes": "EN/HG/GOST share 85 mm PCD; ANSI 79.4 mm & JIS 90 mm do NOT mate."}, {"dn": "DN32", "dn_mm": 32, "nps_inch": "1-1/4\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 140.0, "pcd_mm": 100.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 135 mm (5 mm smaller than EN 140 mm); JIS shares 100 mm PCD with 19 mm holes."}, {"dn": "DN32", "dn_mm": 32, "nps_inch": "1-1/4\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 140.0, "pcd_mm": 100.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 135 mm (5 mm smaller than EN 140 mm); JIS shares 100 mm PCD with 19 mm holes."}, {"dn": "DN32", "dn_mm": 32, "nps_inch": "1-1/4\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 117.5, "pcd_mm": 88.9, "bolt_count": 4, "bolt_hole_mm": 15.9, "notes": "GOST Row 1 OD is 135 mm (5 mm smaller than EN 140 mm); JIS shares 100 mm PCD with 19 mm holes."}, {"dn": "DN32", "dn_mm": 32, "nps_inch": "32A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 135.0, "pcd_mm": 100.0, "bolt_count": 4, "bolt_hole_mm": 19.0, "notes": "GOST Row 1 OD is 135 mm (5 mm smaller than EN 140 mm); JIS shares 100 mm PCD with 19 mm holes."}, {"dn": "DN32", "dn_mm": 32, "nps_inch": "1-1/4\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 135.0, "pcd_mm": 100.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 135 mm (5 mm smaller than EN 140 mm); JIS shares 100 mm PCD with 19 mm holes."}, {"dn": "DN40", "dn_mm": 40, "nps_inch": "1-1/2\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 150.0, "pcd_mm": 110.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 145 mm vs EN 150 mm; JIS 105 mm and ANSI 98.4 mm differ on PCD."}, {"dn": "DN40", "dn_mm": 40, "nps_inch": "1-1/2\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 150.0, "pcd_mm": 110.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 145 mm vs EN 150 mm; JIS 105 mm and ANSI 98.4 mm differ on PCD."}, {"dn": "DN40", "dn_mm": 40, "nps_inch": "1-1/2\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 127.0, "pcd_mm": 98.4, "bolt_count": 4, "bolt_hole_mm": 15.9, "notes": "GOST Row 1 OD is 145 mm vs EN 150 mm; JIS 105 mm and ANSI 98.4 mm differ on PCD."}, {"dn": "DN40", "dn_mm": 40, "nps_inch": "40A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 140.0, "pcd_mm": 105.0, "bolt_count": 4, "bolt_hole_mm": 19.0, "notes": "GOST Row 1 OD is 145 mm vs EN 150 mm; JIS 105 mm and ANSI 98.4 mm differ on PCD."}, {"dn": "DN40", "dn_mm": 40, "nps_inch": "1-1/2\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 145.0, "pcd_mm": 110.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 145 mm vs EN 150 mm; JIS 105 mm and ANSI 98.4 mm differ on PCD."}, {"dn": "DN50", "dn_mm": 50, "nps_inch": "2\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 165.0, "pcd_mm": 125.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 160 mm vs EN 165 mm; ANSI 120.7 mm and JIS 120.0 mm are 0.7 mm apart—verify with caliper."}, {"dn": "DN50", "dn_mm": 50, "nps_inch": "2\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 165.0, "pcd_mm": 125.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 160 mm vs EN 165 mm; ANSI 120.7 mm and JIS 120.0 mm are 0.7 mm apart—verify with caliper."}, {"dn": "DN50", "dn_mm": 50, "nps_inch": "2\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 152.4, "pcd_mm": 120.7, "bolt_count": 4, "bolt_hole_mm": 19.1, "notes": "GOST Row 1 OD is 160 mm vs EN 165 mm; ANSI 120.7 mm and JIS 120.0 mm are 0.7 mm apart—verify with caliper."}, {"dn": "DN50", "dn_mm": 50, "nps_inch": "50A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 155.0, "pcd_mm": 120.0, "bolt_count": 4, "bolt_hole_mm": 19.0, "notes": "GOST Row 1 OD is 160 mm vs EN 165 mm; ANSI 120.7 mm and JIS 120.0 mm are 0.7 mm apart—verify with caliper."}, {"dn": "DN50", "dn_mm": 50, "nps_inch": "2\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 160.0, "pcd_mm": 125.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "GOST Row 1 OD is 160 mm vs EN 165 mm; ANSI 120.7 mm and JIS 120.0 mm are 0.7 mm apart—verify with caliper."}, {"dn": "DN65", "dn_mm": 65, "nps_inch": "2-1/2\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 185.0, "pcd_mm": 145.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "EN 1092-1 DN65 PN16 exists in 4-hole (legacy/HG/GOST) and 8-hole (newer EN) patterns—ALWAYS count holes!"}, {"dn": "DN65", "dn_mm": 65, "nps_inch": "2-1/2\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 185.0, "pcd_mm": 145.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "Modern EN 1092-1 DN65 PN16 specifies 8 holes (older 4 holes); verify hole count. EN 1092-1 DN65 PN16 exists in 4-hole (legacy/HG/GOST) and 8-hole (newer EN) patterns—ALWAYS count holes!"}, {"dn": "DN65", "dn_mm": 65, "nps_inch": "2-1/2\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 177.8, "pcd_mm": 139.7, "bolt_count": 4, "bolt_hole_mm": 19.1, "notes": "EN 1092-1 DN65 PN16 exists in 4-hole (legacy/HG/GOST) and 8-hole (newer EN) patterns—ALWAYS count holes!"}, {"dn": "DN65", "dn_mm": 65, "nps_inch": "65A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 175.0, "pcd_mm": 140.0, "bolt_count": 4, "bolt_hole_mm": 19.0, "notes": "EN 1092-1 DN65 PN16 exists in 4-hole (legacy/HG/GOST) and 8-hole (newer EN) patterns—ALWAYS count holes!"}, {"dn": "DN65", "dn_mm": 65, "nps_inch": "2-1/2\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 180.0, "pcd_mm": 145.0, "bolt_count": 4, "bolt_hole_mm": 18.0, "notes": "EN 1092-1 DN65 PN16 exists in 4-hole (legacy/HG/GOST) and 8-hole (newer EN) patterns—ALWAYS count holes!"}, {"dn": "DN80", "dn_mm": 80, "nps_inch": "3\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 200.0, "pcd_mm": 160.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "ANSI 3-inch Class 150 has ONLY 4 bolts vs 8 bolts on EN/HG/JIS/GOST (legacy GOST 12820 DN80 also had 4-hole variants)."}, {"dn": "DN80", "dn_mm": 80, "nps_inch": "3\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 200.0, "pcd_mm": 160.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "ANSI 3-inch Class 150 has ONLY 4 bolts vs 8 bolts on EN/HG/JIS/GOST (legacy GOST 12820 DN80 also had 4-hole variants)."}, {"dn": "DN80", "dn_mm": 80, "nps_inch": "3\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 190.5, "pcd_mm": 152.4, "bolt_count": 4, "bolt_hole_mm": 19.1, "notes": "ANSI 3-inch Class 150 has ONLY 4 bolts vs 8 bolts on EN/HG/JIS/GOST (legacy GOST 12820 DN80 also had 4-hole variants)."}, {"dn": "DN80", "dn_mm": 80, "nps_inch": "80A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 185.0, "pcd_mm": 150.0, "bolt_count": 8, "bolt_hole_mm": 19.0, "notes": "ANSI 3-inch Class 150 has ONLY 4 bolts vs 8 bolts on EN/HG/JIS/GOST (legacy GOST 12820 DN80 also had 4-hole variants)."}, {"dn": "DN80", "dn_mm": 80, "nps_inch": "3\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 195.0, "pcd_mm": 160.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "ANSI 3-inch Class 150 has ONLY 4 bolts vs 8 bolts on EN/HG/JIS/GOST (legacy GOST 12820 DN80 also had 4-hole variants)."}, {"dn": "DN100", "dn_mm": 100, "nps_inch": "4\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 220.0, "pcd_mm": 180.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "Classic retrofit trap: all 5 standards have 8 holes, yet GOST Row 1 OD=215 mm, JIS PCD=175 mm, ANSI PCD=190.5 mm."}, {"dn": "DN100", "dn_mm": 100, "nps_inch": "4\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 220.0, "pcd_mm": 180.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "Classic retrofit trap: all 5 standards have 8 holes, yet GOST Row 1 OD=215 mm, JIS PCD=175 mm, ANSI PCD=190.5 mm."}, {"dn": "DN100", "dn_mm": 100, "nps_inch": "4\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 228.6, "pcd_mm": 190.5, "bolt_count": 8, "bolt_hole_mm": 19.1, "notes": "Classic retrofit trap: all 5 standards have 8 holes, yet GOST Row 1 OD=215 mm, JIS PCD=175 mm, ANSI PCD=190.5 mm."}, {"dn": "DN100", "dn_mm": 100, "nps_inch": "100A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 210.0, "pcd_mm": 175.0, "bolt_count": 8, "bolt_hole_mm": 19.0, "notes": "Classic retrofit trap: all 5 standards have 8 holes, yet GOST Row 1 OD=215 mm, JIS PCD=175 mm, ANSI PCD=190.5 mm."}, {"dn": "DN100", "dn_mm": 100, "nps_inch": "4\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 215.0, "pcd_mm": 180.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "Classic retrofit trap: all 5 standards have 8 holes, yet GOST Row 1 OD=215 mm, JIS PCD=175 mm, ANSI PCD=190.5 mm."}, {"dn": "DN125", "dn_mm": 125, "nps_inch": "5\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 250.0, "pcd_mm": 210.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "JIS 125A shares 210 mm PCD with EN/HG/GOST but uses larger 23 mm holes (M20 vs M16); GOST OD=245 mm."}, {"dn": "DN125", "dn_mm": 125, "nps_inch": "5\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 250.0, "pcd_mm": 210.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "JIS 125A shares 210 mm PCD with EN/HG/GOST but uses larger 23 mm holes (M20 vs M16); GOST OD=245 mm."}, {"dn": "DN125", "dn_mm": 125, "nps_inch": "5\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 254.0, "pcd_mm": 215.9, "bolt_count": 8, "bolt_hole_mm": 22.4, "notes": "JIS 125A shares 210 mm PCD with EN/HG/GOST but uses larger 23 mm holes (M20 vs M16); GOST OD=245 mm."}, {"dn": "DN125", "dn_mm": 125, "nps_inch": "125A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 250.0, "pcd_mm": 210.0, "bolt_count": 8, "bolt_hole_mm": 23.0, "notes": "JIS 125A shares 210 mm PCD with EN/HG/GOST but uses larger 23 mm holes (M20 vs M16); GOST OD=245 mm."}, {"dn": "DN125", "dn_mm": 125, "nps_inch": "5\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 245.0, "pcd_mm": 210.0, "bolt_count": 8, "bolt_hole_mm": 18.0, "notes": "JIS 125A shares 210 mm PCD with EN/HG/GOST but uses larger 23 mm holes (M20 vs M16); GOST OD=245 mm."}, {"dn": "DN150", "dn_mm": 150, "nps_inch": "6\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 285.0, "pcd_mm": 240.0, "bolt_count": 8, "bolt_hole_mm": 22.0, "notes": "Dangerously close PCDs: EN/HG/GOST/JIS=240 mm vs ANSI=241.3 mm (1.3 mm mismatch); GOST/JIS OD=280 mm vs EN 285 mm."}, {"dn": "DN150", "dn_mm": 150, "nps_inch": "6\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 285.0, "pcd_mm": 240.0, "bolt_count": 8, "bolt_hole_mm": 22.0, "notes": "Dangerously close PCDs: EN/HG/GOST/JIS=240 mm vs ANSI=241.3 mm (1.3 mm mismatch); GOST/JIS OD=280 mm vs EN 285 mm."}, {"dn": "DN150", "dn_mm": 150, "nps_inch": "6\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 279.4, "pcd_mm": 241.3, "bolt_count": 8, "bolt_hole_mm": 22.4, "notes": "Dangerously close PCDs: EN/HG/GOST/JIS=240 mm vs ANSI=241.3 mm (1.3 mm mismatch); GOST/JIS OD=280 mm vs EN 285 mm."}, {"dn": "DN150", "dn_mm": 150, "nps_inch": "150A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 280.0, "pcd_mm": 240.0, "bolt_count": 8, "bolt_hole_mm": 23.0, "notes": "Dangerously close PCDs: EN/HG/GOST/JIS=240 mm vs ANSI=241.3 mm (1.3 mm mismatch); GOST/JIS OD=280 mm vs EN 285 mm."}, {"dn": "DN150", "dn_mm": 150, "nps_inch": "6\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 280.0, "pcd_mm": 240.0, "bolt_count": 8, "bolt_hole_mm": 22.0, "notes": "Dangerously close PCDs: EN/HG/GOST/JIS=240 mm vs ANSI=241.3 mm (1.3 mm mismatch); GOST/JIS OD=280 mm vs EN 285 mm."}, {"dn": "DN200", "dn_mm": 200, "nps_inch": "8\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 340.0, "pcd_mm": 295.0, "bolt_count": 12, "bolt_hole_mm": 22.0, "notes": "ANSI 8-inch Class 150 has 8 holes vs 12 holes on EN/HG/GOST/JIS; GOST Row 1 OD=335 mm vs EN 340 mm."}, {"dn": "DN200", "dn_mm": 200, "nps_inch": "8\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 340.0, "pcd_mm": 295.0, "bolt_count": 12, "bolt_hole_mm": 22.0, "notes": "ANSI 8-inch Class 150 has 8 holes vs 12 holes on EN/HG/GOST/JIS; GOST Row 1 OD=335 mm vs EN 340 mm."}, {"dn": "DN200", "dn_mm": 200, "nps_inch": "8\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 342.9, "pcd_mm": 298.5, "bolt_count": 8, "bolt_hole_mm": 22.4, "notes": "ANSI 8-inch Class 150 has 8 holes vs 12 holes on EN/HG/GOST/JIS; GOST Row 1 OD=335 mm vs EN 340 mm."}, {"dn": "DN200", "dn_mm": 200, "nps_inch": "200A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 330.0, "pcd_mm": 290.0, "bolt_count": 12, "bolt_hole_mm": 23.0, "notes": "ANSI 8-inch Class 150 has 8 holes vs 12 holes on EN/HG/GOST/JIS; GOST Row 1 OD=335 mm vs EN 340 mm."}, {"dn": "DN200", "dn_mm": 200, "nps_inch": "8\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 335.0, "pcd_mm": 295.0, "bolt_count": 12, "bolt_hole_mm": 22.0, "notes": "ANSI 8-inch Class 150 has 8 holes vs 12 holes on EN/HG/GOST/JIS; GOST Row 1 OD=335 mm vs EN 340 mm."}, {"dn": "DN250", "dn_mm": 250, "nps_inch": "10\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 405.0, "pcd_mm": 355.0, "bolt_count": 12, "bolt_hole_mm": 26.0, "notes": "EN/HG/GOST PN16 PCD is 355 mm (do NOT confuse with PN10 350 mm); ANSI PCD is 362.0 mm."}, {"dn": "DN250", "dn_mm": 250, "nps_inch": "10\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 405.0, "pcd_mm": 355.0, "bolt_count": 12, "bolt_hole_mm": 26.0, "notes": "EN/HG/GOST PN16 PCD is 355 mm (do NOT confuse with PN10 350 mm); ANSI PCD is 362.0 mm."}, {"dn": "DN250", "dn_mm": 250, "nps_inch": "10\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 406.4, "pcd_mm": 362.0, "bolt_count": 12, "bolt_hole_mm": 25.4, "notes": "EN/HG/GOST PN16 PCD is 355 mm (do NOT confuse with PN10 350 mm); ANSI PCD is 362.0 mm."}, {"dn": "DN250", "dn_mm": 250, "nps_inch": "250A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 400.0, "pcd_mm": 355.0, "bolt_count": 12, "bolt_hole_mm": 25.0, "notes": "EN/HG/GOST PN16 PCD is 355 mm (do NOT confuse with PN10 350 mm); ANSI PCD is 362.0 mm."}, {"dn": "DN250", "dn_mm": 250, "nps_inch": "10\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 405.0, "pcd_mm": 355.0, "bolt_count": 12, "bolt_hole_mm": 26.0, "notes": "EN/HG/GOST PN16 PCD is 355 mm (do NOT confuse with PN10 350 mm); ANSI PCD is 362.0 mm."}, {"dn": "DN300", "dn_mm": 300, "nps_inch": "12\"", "standard": "HG/T 20592-2009", "pressure_class": "PN16", "region": "China (European Metric Series)", "od_mm": 460.0, "pcd_mm": 410.0, "bolt_count": 12, "bolt_hole_mm": 26.0, "notes": "JIS 300A 10K jumps to 16 bolts on 400 mm PCD; EN/HG/GOST PN16 uses 12 bolts on 410 mm PCD (PN10 is 400 mm)."}, {"dn": "DN300", "dn_mm": 300, "nps_inch": "12\"", "standard": "EN 1092-1", "pressure_class": "PN16", "region": "Europe / UK / Ukraine", "od_mm": 460.0, "pcd_mm": 410.0, "bolt_count": 12, "bolt_hole_mm": 26.0, "notes": "JIS 300A 10K jumps to 16 bolts on 400 mm PCD; EN/HG/GOST PN16 uses 12 bolts on 410 mm PCD (PN10 is 400 mm)."}, {"dn": "DN300", "dn_mm": 300, "nps_inch": "12\"", "standard": "ANSI/ASME B16.5", "pressure_class": "Class 150", "region": "North America / Global Petrochemical", "od_mm": 482.6, "pcd_mm": 431.8, "bolt_count": 12, "bolt_hole_mm": 25.4, "notes": "JIS 300A 10K jumps to 16 bolts on 400 mm PCD; EN/HG/GOST PN16 uses 12 bolts on 410 mm PCD (PN10 is 400 mm)."}, {"dn": "DN300", "dn_mm": 300, "nps_inch": "300A", "standard": "JIS B2220", "pressure_class": "10K", "region": "Japan / East & Southeast Asia", "od_mm": 445.0, "pcd_mm": 400.0, "bolt_count": 16, "bolt_hole_mm": 25.0, "notes": "JIS 300A 10K jumps to 16 bolts on 400 mm PCD; EN/HG/GOST PN16 uses 12 bolts on 410 mm PCD (PN10 is 400 mm)."}, {"dn": "DN300", "dn_mm": 300, "nps_inch": "12\"", "standard": "GOST 33259-2015", "pressure_class": "PN16 (Row 1)", "region": "CIS / Russia / Kazakhstan / EAEU", "od_mm": 460.0, "pcd_mm": 410.0, "bolt_count": 12, "bolt_hole_mm": 26.0, "notes": "JIS 300A 10K jumps to 16 bolts on 400 mm PCD; EN/HG/GOST PN16 uses 12 bolts on 410 mm PCD (PN10 is 400 mm)."}];
-    let currentTopRecord = FLANGE_DATA.find(r => r.dn_mm === 100 && r.standard.includes("GOST")) || FLANGE_DATA[0];
+    FLANGE_DATA.forEach(Object.freeze);
+    Object.freeze(FLANGE_DATA);
+    let currentMatch = null;
 
-    function toAsciiSafe(s) {
-      return String(s || "").replace(/[^\x20-\x7E]/g, "?");
+    function measurementSnapshot() {
+      return JSON.stringify(["dn", "od", "pcd", "bolts", "hole", "chord"].map(key => {
+        const field = document.getElementById("f_" + key);
+        return [field.value, !!field.validity?.badInput];
+      }));
+    }
+
+    function dxfText(text) {
+      return text.replace(/[^\x20-\x7E]/g, c =>
+        "\\U+" + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0"));
     }
 
     function buildR12Dxf(rec) {
+      if (!FLANGE_DATA.includes(rec)) throw new Error("Unknown reference row.");
       const od = Number(rec.od_mm), pcd = Number(rec.pcd_mm), dn = Number(rec.dn_mm);
       const bc = Number(rec.bolt_count), bh = Number(rec.bolt_hole_mm);
       if (![od, pcd, dn, bc, bh].every(v => Number.isFinite(v) && v > 0) || bc < 3 || pcd + bh >= od) {
         throw new Error("Invalid flange geometry for R12 DXF generation.");
       }
-      const span = (od * 0.65).toFixed(3);
-      const cl = (od / 2 + 18).toFixed(4);
+      const th = od / 60;
       const out = [
         "0","SECTION","2","HEADER",
         "9","$ACADVER","1","AC1009",
         "9","$MEASUREMENT","70","1",
         "9","$LUNITS","70","2",
-        "9","$EXTMIN","10","-" + span,"20","-" + span,"30","0.0",
-        "9","$EXTMAX","10",span,"20",span,"30","0.0",
+        "9","$EXTMIN","10",(-od/2-th).toFixed(3),"20",(-od/2-13*th).toFixed(3),"30","0.0",
+        "9","$EXTMAX","10",(-od/2+74*th).toFixed(3),"20",(od/2+th).toFixed(3),"30","0.0",
         "0","ENDSEC",
         "0","SECTION","2","TABLES",
-        "0","TABLE","2","LTYPE","70","2",
+        "0","TABLE","2","LTYPE","70","1",
         "0","LTYPE","2","CONTINUOUS","70","0","3","Solid line","72","65","73","0","40","0.0",
-        "0","LTYPE","2","DASHDOT","70","0","3","Center line","72","65","73","4","40","18.0","49","10.0","49","-3.0","49","2.0","49","-3.0",
         "0","ENDTAB",
-        "0","TABLE","2","LAYER","70","7",
+        "0","TABLE","2","LAYER","70","4",
         "0","LAYER","2","0","70","0","62","7","6","CONTINUOUS",
         "0","LAYER","2","OUTLINE","70","0","62","7","6","CONTINUOUS",
-        "0","LAYER","2","BORE","70","0","62","4","6","CONTINUOUS",
-        "0","LAYER","2","PCD","70","0","62","1","6","DASHDOT",
         "0","LAYER","2","BOLTS","70","0","62","3","6","CONTINUOUS",
-        "0","LAYER","2","CENTER","70","0","62","2","6","DASHDOT",
         "0","LAYER","2","TEXT","70","0","62","7","6","CONTINUOUS",
         "0","ENDTAB","0","ENDSEC",
         "0","SECTION","2","BLOCKS","0","ENDSEC",
         "0","SECTION","2","ENTITIES",
-        "0","CIRCLE","8","OUTLINE","10","0.0000","20","0.0000","30","0.0","40",(od/2).toFixed(4),
-        "0","CIRCLE","8","BORE","10","0.0000","20","0.0000","30","0.0","40",(dn/2).toFixed(4),
-        "0","CIRCLE","8","PCD","10","0.0000","20","0.0000","30","0.0","40",(pcd/2).toFixed(4),
-        "0","LINE","8","CENTER","10","-" + cl,"20","0.0000","30","0.0","11",cl,"21","0.0000","31","0.0",
-        "0","LINE","8","CENTER","10","0.0000","20","-" + cl,"30","0.0","11","0.0000","21",cl,"31","0.0"
+        "0","CIRCLE","8","OUTLINE","10","0.0000","20","0.0000","30","0.0","40",(od/2).toFixed(4)
       ];
       for (let i = 0; i < bc; i++) {
         const theta = (2 * Math.PI * i / bc) + (Math.PI / bc);
@@ -414,30 +421,57 @@
         const by = ((pcd / 2) * Math.sin(theta)).toFixed(4);
         out.push("0","CIRCLE","8","BOLTS","10",bx,"20",by,"30","0.0","40",(bh/2).toFixed(4));
       }
-      const tx = (-od / 2).toFixed(4), ty = (-od / 2 - 22).toFixed(4);
-      out.push("0","TEXT","8","TEXT","10",tx,"20",ty,"30","0.0","40","6.00","1",toAsciiSafe(`MAZELU Heat Exchange | ${rec.dn} ${rec.standard} ${rec.pressure_class} (1:1 mm R12)`));
-      out.push("0","TEXT","8","TEXT","10",tx,"20",(-od/2 - 34).toFixed(4),"30","0.0","40","5.00","1",toAsciiSafe(`OD=${od}mm PCD=${pcd}mm ${bc}xDia.${bh}mm | sales@wxjnhr.com`));
+      const notes = [
+        "REFERENCE ONLY - NOT FOR FABRICATION",
+        "仅供核对孔位，禁止下料或加工",
+        "NO BORE SHOWN - VERIFY ROTATION, FACING AND RATING",
+        [rec.dn, rec.standard, rec.pressure_class, "| mm"].join(" "),
+        "OD=" + od + " PCD=" + pcd + " " + bc + "xDia." + bh + " mm",
+        "MAZELU Heat Exchange | sales@wxjnhr.com"
+      ];
+      notes.forEach((text, i) => {
+        out.push("0","TEXT","8","TEXT","10",(-od/2).toFixed(4),
+          "20",(-od/2 - (2 + 2*i)*th).toFixed(4),"30","0.0",
+          "40",th.toFixed(4),"1",dxfText(text));
+      });
       out.push("0","ENDSEC","0","EOF");
       return out.join("\n") + "\n";
     }
 
-    function downloadDxf(rec) {
-      const targetRec = rec || currentTopRecord;
-      if (!targetRec) {
-        showStatusError("当前输入存在错误或未匹配出合法法兰，已阻止下载错误/过期 DXF 图纸！请先修正红色提示或点击上方「常见现场一键示例」。");
-        return;
+    function isCurrent(match) {
+      return match && match === currentMatch && match.snapshot === measurementSnapshot();
+    }
+
+    function downloadDxf(row) {
+      const match = currentMatch;
+      // Guard stale controls and values restored without an input event.
+      if (!isCurrent(match)) {
+        runMatch();
+        return false;
       }
+      let targetRec;
+      if (row === undefined) {
+        if (match.exact.length !== 1) return false;
+        targetRec = match.exact[0];
+      } else {
+        if (!match.rows.includes(row) || !match.exact.includes(row.rec)) return false;
+        if (match.exact.length > 1 && (match.selected !== row ||
+            !row.pick.checked || !row.verify.checked || row.verify.disabled || !row.confirmed)) return false;
+        targetRec = row.rec;
+      }
+      if (!targetRec) return false;
       const text = buildR12Dxf(targetRec);
       const blob = new Blob([text], {type: "application/dxf"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       const slug = targetRec.standard.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       a.href = url;
-      a.download = `${targetRec.dn.toLowerCase()}-${slug}-r12.dxf`;
+      a.download = `${targetRec.dn.toLowerCase()}-${slug}-reference-r12.dxf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      return true;
     }
 
     function renderSvg(rec) {
@@ -456,7 +490,6 @@
         <line x1="${cx}" y1="18" x2="${cx}" y2="302" stroke="#94a3b8" stroke-dasharray="6,4"/>
         <circle cx="${cx}" cy="${cy}" r="${((rec.od_mm/2)*scale).toFixed(2)}" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2.2"/>
         <circle cx="${cx}" cy="${cy}" r="${((rec.pcd_mm/2)*scale).toFixed(2)}" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5,3"/>
-        <circle cx="${cx}" cy="${cy}" r="${((rec.dn_mm/2)*scale).toFixed(2)}" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
         ${holes}
       `;
       document.getElementById("svg-caption").textContent = `${rec.dn} ${rec.standard} (${rec.pressure_class}) — OD ${rec.od_mm} mm | PCD ${rec.pcd_mm} mm | ${rec.bolt_count}×Ø${rec.bolt_hole_mm} mm`;
@@ -476,7 +509,7 @@
     }
 
     function showStatusError(msg) {
-      currentTopRecord = null;
+      currentMatch = null;
       document.getElementById("btn-export-dxf").disabled = true;
       document.getElementById("r_flange").value = "Invalid or incomplete input; remeasure";
       updateRfq();
@@ -486,13 +519,51 @@
       document.getElementById("match-tbody").innerHTML = "";
       document.getElementById("flange-svg").innerHTML = `
         <rect x="20" y="20" width="280" height="280" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
-        <text x="160" y="150" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">输入尺寸有误，暂不生成蓝图</text>
+        <text x="160" y="150" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">请复核尺寸</text>
         <text x="160" y="176" text-anchor="middle" fill="#475569" font-size="12">请修正左侧红框参数或点击一键示例</text>
       `;
-      document.getElementById("svg-caption").textContent = "等待有效尺寸输入后生成 1:1 比例示意图";
+      document.getElementById("svg-caption").textContent = "等待实测尺寸";
+    }
+
+    function prepareRow(tr, rec, match) {
+      const button = tr.querySelector("button");
+      if (!match.exact.includes(rec)) return;
+      const row = {rec, button};
+      match.rows.push(row);
+      button.addEventListener("click", () => downloadDxf(row));
+      if (match.exact.length === 1) {
+        button.disabled = false;
+        return;
+      }
+      row.pick = tr.querySelector("input[type=radio]");
+      row.verify = tr.querySelector("input[type=checkbox]");
+      row.pick.addEventListener("change", () => {
+        if (!isCurrent(match) || !row.pick.checked) return;
+        match.selected = row;
+        for (const candidate of match.rows) {
+          candidate.verify.disabled = candidate !== row;
+          candidate.verify.checked = false;
+          candidate.confirmed = false;
+          candidate.button.disabled = true;
+        }
+        renderSvg(rec);
+      });
+      row.verify.addEventListener("change", () => {
+        row.confirmed = isCurrent(match) && match.selected === row && row.pick.checked &&
+          !row.verify.disabled && row.verify.checked;
+        button.disabled = !row.confirmed;
+      });
     }
 
     function runMatch() {
+      currentMatch = null;
+      document.getElementById("btn-export-dxf").disabled = true;
+      const chord = document.getElementById("f_chord");
+      if (["od", "pcd", "bolts", "hole", "chord"].some(
+          key => document.getElementById("f_" + key).validity?.badInput)) {
+        showStatusError("Invalid number. 请检查数值。");
+        return;
+      }
       const dn = document.getElementById("f_dn").value;
       const odP = parseOptionalPositive(document.getElementById("f_od").value, "Flange OD 法兰外径", false);
       const pcdP = parseOptionalPositive(document.getElementById("f_pcd").value, "Bolt Circle PCD 对角中心距", false);
@@ -540,39 +611,46 @@
         return;
       }
 
-      const best = scored[0];
-      const tied = scored.filter(item => item.penalty === best.penalty);
-      const unique = tied.length === 1 && best.penalty === 0;
+      const complete = [odP, pcdP, boltsP, holeP].every(m => m.present) && !chord.value &&
+        !document.getElementById("f_pcd").readOnly;
+      const exact = complete ? scored.filter(item => item.penalty === 0).map(item => item.rec) : [];
+      const unique = exact.length === 1;
+      const match = {snapshot: measurementSnapshot(), exact, rows: [], selected: null};
+      currentMatch = match;
       const label = r => [r.dn, r.standard, r.pressure_class].join(" ");
       const measured = [
         dn && "DN" + dn, odP.present && "OD " + od + " mm",
-        pcdP.present && "PCD " + pcd + " mm", boltsP.present && bolts + " holes",
+        pcdP.present && (chord.value ? "Estimated PCD " : "PCD ") + pcd + " mm", boltsP.present && bolts + " holes",
         holeP.present && "hole dia " + hole + " mm"
       ].filter(Boolean).join(", ");
-      const result = best.penalty !== 0 ? "No exact match / 无精确匹配" :
+      const result = !complete ? "Incomplete measurements / 请实测并填写四项尺寸，估算值不可导出" :
+        !exact.length ? "No exact match / 无精确匹配" :
         unique ? "One dimensional candidate / 单个尺寸候选" :
-        tied.length + " dimensional candidates / 多个尺寸候选";
-      const candidates = best.penalty === 0 && tied.length <= 6 ?
-        tied.map(item => label(item.rec)).join(" | ") : "Check drawing and markings";
+        exact.length + " dimensional candidates / 多个尺寸候选";
+      const candidates = exact.length ?
+        exact.map(label).join(" | ") : "Check drawing and markings";
       const statusBox = document.getElementById("match-status");
       statusBox.className = "callout";
       statusBox.textContent = result + " — " + candidates +
         ". Verify the standard, facing and rating independently. 尺寸不能证明可互换。";
-      currentTopRecord = unique ? best.rec : null;
       document.getElementById("btn-export-dxf").disabled = !unique;
-      if (unique) renderSvg(best.rec);
+      if (unique) renderSvg(exact[0]);
       else {
         document.getElementById("flange-svg").innerHTML = "";
         document.getElementById("svg-caption").textContent =
-          "Compare rows below. DXF exports represent individual reference rows only. 请核对下表后按行导出。";
+          exact.length ? "Select one matching row and verify its markings before exporting. 请选择并核对一个候选。"
+            : "Export locked. Check all four measured dimensions. 请复测，当前不可导出。";
       }
       document.getElementById("r_flange").value = [measured, result, candidates].join("; ");
       updateRfq();
 
       const tbody = document.getElementById("match-tbody");
       tbody.innerHTML = "";
-      scored.slice(0, Math.max(6, tied.length)).forEach((item, idx) => {
+      scored.slice(0, Math.max(6, exact.length)).forEach((item, idx) => {
         const r = item.rec;
+        const pick = !unique && exact.includes(r) ?
+          '<label class="verify-row"><input type="radio" name="pattern"> Select · 选中本行</label>' +
+          '<label class="verify-row"><input type="checkbox" disabled> I checked the standard, rating and facing against the markings or drawing. 已对照标记或原图核实本行。</label>' : "";
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${r.dn}</strong></td>
@@ -582,9 +660,9 @@
           <td>${r.pcd_mm}</td>
           <td>${r.bolt_count} × ${r.bolt_hole_mm} mm</td>
           <td>${r.notes}</td>
-          <td><button type="button" class="btn" data-idx="${idx}" style="min-height:36px;padding:4px 10px;font-size:0.82rem;">Export R12 DXF</button></td>
+          <td>${pick}<button type="button" disabled class="btn" data-idx="${idx}" style="min-height:36px;padding:4px 10px;font-size:0.82rem;">${exact.includes(r) ? "Export reference DXF" : "Locked · 不可导出"}</button></td>
         `;
-        tr.querySelector("button").addEventListener("click", () => downloadDxf(r));
+        prepareRow(tr, r, match);
         tbody.appendChild(tr);
       });
     }
@@ -592,21 +670,26 @@
     function handleChordInput() {
       const chordEl = document.getElementById("f_chord");
       const hintEl = document.getElementById("chord-hint");
-      const raw = String(chordEl.value || "").trim();
-      if (raw === "") {
-        hintEl.textContent = "";
-        return;
-      }
-      const L = Number(raw);
-      const boltsRaw = Number(document.getElementById("f_bolts").value);
-      const N = (Number.isInteger(boltsRaw) && boltsRaw >= 3) ? boltsRaw : 8;
-      if (!Number.isFinite(L) || L <= 0) {
-        hintEl.textContent = "⚠️ 相邻孔中心距 L 必须大于 0 mm";
+      const pcdEl = document.getElementById("f_pcd");
+      const active = chordEl.value !== "" || !!chordEl.validity?.badInput;
+      pcdEl.readOnly = active;
+      pcdEl.value = "";
+      hintEl.textContent = "";
+      if (!active) return runMatch();
+      const L = Number(chordEl.value);
+      const N = Number(document.getElementById("f_bolts").value);
+      if (!Number.isFinite(L) || L <= 0 || !Number.isSafeInteger(N) || N < 3) {
+        showStatusError("Enter a positive chord and a valid hole count. 请先核对弦长和孔数。");
         return;
       }
       const pcdVal = L / Math.sin(Math.PI / N);
-      document.getElementById("f_pcd").value = pcdVal.toFixed(1);
-      hintEl.textContent = `已根据 ${N} 孔相邻孔距 ${L} mm 自动反算对角 PCD ≈ ${pcdVal.toFixed(1)} mm`;
+      if (!Number.isFinite(pcdVal) || pcdVal < 0.1) {
+        showStatusError("Invalid chord estimate. 请核对弦长。");
+        return;
+      }
+      pcdEl.value = pcdVal.toFixed(1);
+      hintEl.textContent = "Estimated PCD ≈ " + pcdEl.value +
+        " mm. Clear L to enter a measured PCD. 清空 L 后填写实测 PCD。";
       runMatch();
     }
 
@@ -620,6 +703,7 @@
       const hintEl = document.getElementById("chord-hint");
 
       chordEl.value = "";
+      pcdEl.readOnly = false;
       hintEl.textContent = "";
 
       if (key === "gost100") {
@@ -653,8 +737,8 @@
         `Equipment Series: ${s}`,
         `Flange measurements / candidates (verify before use): ${f}`,
         `Tube/Fin Material: ${m} | Process: ${p}`,
-        `Handing: ${h} | Quantity: ${q} (MOQ 1)`,
-        "Pre-Fabrication Deliverable: 2D Approval Drawing before steel cut",
+        `Handing: ${h} | Quantity: ${q}`,
+        "Please verify the standard, facing and rating and provide a dimensioned drawing. Pattern DXF for reference only.",
         "Source: https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/"
       ].join("\n");
       document.getElementById("rfq-out").textContent = txt;
@@ -663,7 +747,11 @@
     }
 
     document.getElementById("f_chord").addEventListener("input", handleChordInput);
-    ["f_od", "f_pcd", "f_bolts", "f_hole"].forEach(id => {
+    document.getElementById("f_bolts").addEventListener("input", () => {
+      if (document.getElementById("f_pcd").readOnly) handleChordInput();
+      else runMatch();
+    });
+    ["f_od", "f_pcd", "f_hole"].forEach(id => {
       document.getElementById(id).addEventListener("input", runMatch);
     });
     document.getElementById("f_dn").addEventListener("change", runMatch);

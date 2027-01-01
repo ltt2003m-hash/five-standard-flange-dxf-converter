@@ -9,7 +9,7 @@ ANSI/ASME B16.5, and JIS B2220 (material background: GB/T 41999, GB 150.2-2011).
 - 仅包含 $ACADVER=AC1009、$MEASUREMENT=1 (公制)、$LUNITS=2 (十进制)、$EXTMIN/$EXTMAX；
 - 绝不输出 R2000+ $INSUNITS 或 100 AcDb... 子类标记；
 - 空 BLOCKS 段严格输出 0/SECTION/2/BLOCKS/0/ENDSEC（绝不输出孤立 ENDBLK）；
-- TEXT 实体仅使用纯 ASCII 字符，兼容 AutoCAD / FreeCAD / SolidWorks / LibreCAD。
+- 仅输出外径和螺栓孔，图中文字以 ASCII 和 DXF Unicode 转义保存。
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import math
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .matcher import STANDARD_SLUGS
+from .matcher import STANDARD_SLUGS, load_flange_records
 
 
 def standard_slug(standard_name: str) -> str:
@@ -32,7 +32,7 @@ def _fmt(val: float) -> str:
     return f"{val:.4f}".rstrip("0").rstrip(".") if "." in f"{val:.4f}" else f"{val:.4f}"
 
 
-def _dxf_header(ext_min: float, ext_max: float) -> List[str]:
+def _dxf_header(radius: float, height: float) -> List[str]:
     return [
         "0", "SECTION",
         "2", "HEADER",
@@ -43,12 +43,12 @@ def _dxf_header(ext_min: float, ext_max: float) -> List[str]:
         "9", "$LUNITS",
         "70", "2",
         "9", "$EXTMIN",
-        "10", f"{ext_min:.3f}",
-        "20", f"{ext_min:.3f}",
+        "10", f"{-radius - height:.3f}",
+        "20", f"{-radius - 13 * height:.3f}",
         "30", "0.0",
         "9", "$EXTMAX",
-        "10", f"{ext_max:.3f}",
-        "20", f"{ext_max:.3f}",
+        "10", f"{-radius + 74 * height:.3f}",
+        "20", f"{radius + height:.3f}",
         "30", "0.0",
         "0", "ENDSEC",
     ]
@@ -60,7 +60,7 @@ def _dxf_tables(layers: List[Tuple[str, int, str]]) -> List[str]:
         "2", "TABLES",
         "0", "TABLE",
         "2", "LTYPE",
-        "70", "2",
+        "70", "1",
         "0", "LTYPE",
         "2", "CONTINUOUS",
         "70", "0",
@@ -68,17 +68,6 @@ def _dxf_tables(layers: List[Tuple[str, int, str]]) -> List[str]:
         "72", "65",
         "73", "0",
         "40", "0.0",
-        "0", "LTYPE",
-        "2", "DASHDOT",
-        "70", "0",
-        "3", "Center line ____ . ____ . ____",
-        "72", "65",
-        "73", "4",
-        "40", "18.0",
-        "49", "10.0",
-        "49", "-3.0",
-        "49", "2.0",
-        "49", "-3.0",
         "0", "ENDTAB",
         "0", "TABLE",
         "2", "LAYER",
@@ -119,148 +108,99 @@ def _circle(layer: str, cx: float, cy: float, radius: float, color: Optional[int
     return out
 
 
-def _line(layer: str, x1: float, y1: float, x2: float, y2: float) -> List[str]:
-    return [
-        "0", "LINE",
-        "8", layer,
-        "10", f"{x1:.4f}",
-        "20", f"{y1:.4f}",
-        "30", "0.0",
-        "11", f"{x2:.4f}",
-        "21", f"{y2:.4f}",
-        "31", "0.0",
-    ]
+def _reference_notes(od: float, th: float, title: str, details: str) -> List[str]:
+    lines = []
+    for i, text in enumerate((
+        "REFERENCE ONLY - NOT FOR FABRICATION",
+        "仅供核对孔位，禁止下料或加工",
+        "NO BORE SHOWN - VERIFY ROTATION, FACING AND RATING",
+        title, details, "MAZELU Heat Exchange | sales@wxjnhr.com",
+    )):
+        # R12 ASCII: keep the English warning readable even on legacy CAD viewers.
+        encoded = "".join(c if c.isascii() else f"\\U+{ord(c):04X}" for c in text)
+        lines.extend([
+            "0", "TEXT", "8", "TEXT",
+            "10", f"{-od / 2:.4f}", "20", f"{-od / 2 - (2 + 2*i)*th:.4f}",
+            "30", "0.0", "40", f"{th:.4f}", "1", encoded,
+        ])
+    return lines
 
 
-def _text(layer: str, x: float, y: float, height: float, content: str) -> List[str]:
-    # R12 DXF 强制纯 ASCII 文本，避免跨 CAD 软件乱码
-    ascii_safe = content.encode("ascii", errors="replace").decode("ascii")
-    return [
-        "0", "TEXT",
-        "8", layer,
-        "10", f"{x:.4f}",
-        "20", f"{y:.4f}",
-        "30", "0.0",
-        "40", f"{height:.2f}",
-        "1", ascii_safe,
-    ]
+def _pattern(od: float, pcd: float, count: int, hole: float,
+             outer_layer: str, hole_layer: str) -> List[str]:
+    # DN is not an inside diameter. PCD locates centres, never a circular edge.
+    lines = _circle(outer_layer, 0, 0, od / 2)
+    for i in range(count):
+        theta = math.pi * (2*i + 1) / count
+        lines.extend(_circle(hole_layer, pcd/2 * math.cos(theta), pcd/2 * math.sin(theta), hole/2))
+    return lines
 
 
-def generate_single_flange_dxf(record: Dict[str, Any], bore_mm: Optional[float] = None) -> str:
-    """生成单个标准的 1:1 mm AutoCAD R12 (AC1009) DXF 文本。"""
-    dn_mm = float(record["dn_mm"])
-    bore = float(bore_mm) if bore_mm is not None else dn_mm
-    od = float(record["od_mm"])
-    pcd = float(record["pcd_mm"])
-    bolt_count = int(record["bolt_count"])
-    bolt_hole = float(record["bolt_hole_mm"])
-    std = str(record["standard"])
-    p_cls = str(record["pressure_class"])
+def _catalog_match(record: Dict[str, Any], catalog: List[Dict[str, Any]]) -> Dict[str, Any]:
+    keys = ("dn", "dn_mm", "standard", "pressure_class", "od_mm", "pcd_mm",
+            "bolt_count", "bolt_hole_mm")
+    found = [r for r in catalog if all(r[k] == record.get(k) for k in keys)]
+    if len(found) != 1:
+        raise ValueError("Expected an unchanged reference row from the five-standard catalog.")
+    return found[0]
 
-    half_span = od * 0.65
-    lines: List[str] = []
-    lines.extend(_dxf_header(-half_span, half_span))
-    lines.extend(_dxf_tables([
-        ("0", 7, "CONTINUOUS"),
-        ("OUTLINE", 7, "CONTINUOUS"),
-        ("BORE", 4, "CONTINUOUS"),
-        ("PCD", 1, "DASHDOT"),
-        ("BOLTS", 3, "CONTINUOUS"),
-        ("CENTER", 2, "DASHDOT"),
-        ("TEXT", 7, "CONTINUOUS"),
-    ]))
+
+def generate_single_flange_dxf(record: Dict[str, Any], bore_mm: Optional[float] = None,
+                               *, verified_standard: Optional[str] = None) -> str:
+    """Reference pattern from a catalog row or a complete, exact caliper result."""
+    if bore_mm is not None:
+        raise ValueError("Reference patterns do not include a bore.")
+    catalog = load_flange_records()
+    row = _catalog_match(record, catalog)
+    if any(k in record for k in ("deltas", "penalty_score", "measurements", "exact_caliper_match")):
+        dims = ("od_mm", "pcd_mm", "bolt_count", "bolt_hole_mm")
+        readings = record.get("measurements")
+        if (record.get("exact_caliper_match") is not True or not isinstance(readings, dict)
+                or any(readings.get(k) != row[k] for k in dims)):
+            raise ValueError("An exact match on all four measurements is required.")
+        alternatives = [r for r in catalog if all(r[k] == row[k] for k in dims)]
+        if (len(alternatives) > 1 or verified_standard is not None) and verified_standard != row["standard"]:
+            raise ValueError("Independently check the standard and pass its full name as verified_standard.")
+
+    od = row["od_mm"]
+    th = od / 60
+    lines = _dxf_header(od/2, th)
+    lines.extend(_dxf_tables([(n, c, "CONTINUOUS") for n, c in (
+        ("0", 7), ("OUTLINE", 7), ("BOLTS", 3), ("TEXT", 7))]))
     lines.extend(_dxf_blocks())
     lines.extend(["0", "SECTION", "2", "ENTITIES"])
-
-    # 主轮廓圆：OD、内孔 Bore、PCD 节圆
-    lines.extend(_circle("OUTLINE", 0.0, 0.0, od / 2.0))
-    lines.extend(_circle("BORE", 0.0, 0.0, bore / 2.0))
-    lines.extend(_circle("PCD", 0.0, 0.0, pcd / 2.0))
-
-    # 十字中心线
-    cl_ext = od / 2.0 + 18.0
-    lines.extend(_line("CENTER", -cl_ext, 0.0, cl_ext, 0.0))
-    lines.extend(_line("CENTER", 0.0, -cl_ext, 0.0, cl_ext))
-
-    # 跨中螺栓孔 (Straddling centerlines: theta = 2*pi*i/N + pi/N)
-    hole_r = bolt_hole / 2.0
-    pcd_r = pcd / 2.0
-    for i in range(bolt_count):
-        theta = (2.0 * math.pi * i / bolt_count) + (math.pi / bolt_count)
-        bx = pcd_r * math.cos(theta)
-        by = pcd_r * math.sin(theta)
-        lines.extend(_circle("BOLTS", bx, by, hole_r))
-
-    # 纯 ASCII 工程标题栏文本
-    tx = -od / 2.0
-    ty_base = -od / 2.0 - 24.0
-    th = max(4.5, round(od * 0.025, 1))
-    lines.extend(_text("TEXT", tx, ty_base, th, f"MAZELU Heat Exchange | {record['dn']} {std} {p_cls} (Units: mm, 1:1 R12)"))
-    lines.extend(_text("TEXT", tx, ty_base - th * 1.8, th * 0.85, f"OD={_fmt(od)} mm | PCD={_fmt(pcd)} mm | {bolt_count}xDia.{_fmt(bolt_hole)} mm | Bore={_fmt(bore)} mm"))
-    lines.extend(_text("TEXT", tx, ty_base - th * 3.5, th * 0.8, "Workshop: Wuxi Hudai, China (CN2026350XWG1S6) | sales@wxjnhr.com | +86 187 9561 3962"))
-
+    lines.extend(_pattern(od, row["pcd_mm"], row["bolt_count"], row["bolt_hole_mm"], "OUTLINE", "BOLTS"))
+    lines.extend(_reference_notes(
+        od, th, f"{row['dn']} {row['standard']} {row['pressure_class']} | mm",
+        f"OD={_fmt(od)} PCD={_fmt(row['pcd_mm'])} {row['bolt_count']}xDia.{_fmt(row['bolt_hole_mm'])} mm",
+    ))
     lines.extend(["0", "ENDSEC", "0", "EOF"])
     return "\n".join(lines) + "\n"
 
 
 def generate_overlay_flange_dxf(dn_mm: int, records: Iterable[Dict[str, Any]]) -> str:
-    """生成同一 DN 下五国标准同心叠合对比 R12 DXF 图纸。"""
-    group = [r for r in records if int(r["dn_mm"]) == int(dn_mm)]
-    if not group:
-        raise ValueError(f"No flange records found for DN{dn_mm}")
-
-    max_od = max(float(r["od_mm"]) for r in group)
-    half_span = max_od * 0.72
-    std_colors = {
-        "HG/T 20592-2009": 7,
-        "EN 1092-1": 5,
-        "ANSI/ASME B16.5": 1,
-        "JIS B2220": 3,
-        "GOST 33259-2015": 6,
-    }
-
-    layers: List[Tuple[str, int, str]] = [
-        ("0", 7, "CONTINUOUS"),
-        ("BORE", 4, "CONTINUOUS"),
-        ("CENTER", 2, "DASHDOT"),
-        ("TEXT", 7, "CONTINUOUS"),
-    ]
+    """Compare the five catalog rows only. Never turn ranked caliper results into an overlay."""
+    catalog = load_flange_records()
+    group = [r for r in records if r.get("dn_mm") == dn_mm]
+    if (len(group) != 5 or len({r["standard"] for r in group}) != 5 or
+            any("exact_caliper_match" in r or "measurements" in r or "deltas" in r for r in group)):
+        raise ValueError("Overlay requires all five catalog rows of one supported DN.")
+    group = [_catalog_match(r, catalog) for r in group]
+    od = max(r["od_mm"] for r in group)
+    th = od / 60
+    layers = [("0", 7, "CONTINUOUS"), ("TEXT", 7, "CONTINUOUS")]
+    colors = {"hgt20592": 7, "en1092-1": 5, "ansi-b16-5": 1, "jis-b2220": 3, "gost-33259": 6}
     for r in group:
-        slug = standard_slug(str(r["standard"])).upper().replace("-", "_")
-        col = std_colors.get(str(r["standard"]), 7)
-        layers.append((f"STD_{slug}", col, "CONTINUOUS"))
-
-    lines: List[str] = []
-    lines.extend(_dxf_header(-half_span, half_span))
-    lines.extend(_dxf_tables(layers))
-    lines.extend(_dxf_blocks())
+        slug = standard_slug(r["standard"])
+        layers.append(("STD_" + slug.upper().replace("-", "_"), colors[slug], "CONTINUOUS"))
+    lines = _dxf_header(od/2, th) + _dxf_tables(layers) + _dxf_blocks()
     lines.extend(["0", "SECTION", "2", "ENTITIES"])
-
-    lines.extend(_circle("BORE", 0.0, 0.0, float(dn_mm) / 2.0))
-    cl_ext = max_od / 2.0 + 22.0
-    lines.extend(_line("CENTER", -cl_ext, 0.0, cl_ext, 0.0))
-    lines.extend(_line("CENTER", 0.0, -cl_ext, 0.0, cl_ext))
-
-    for r in group:
-        slug = standard_slug(str(r["standard"])).upper().replace("-", "_")
-        layer = f"STD_{slug}"
-        od = float(r["od_mm"])
-        pcd = float(r["pcd_mm"])
-        bc = int(r["bolt_count"])
-        bh = float(r["bolt_hole_mm"])
-        lines.extend(_circle(layer, 0.0, 0.0, od / 2.0))
-        lines.extend(_circle(layer, 0.0, 0.0, pcd / 2.0))
-        for i in range(bc):
-            theta = (2.0 * math.pi * i / bc) + (math.pi / bc)
-            lines.extend(_circle(layer, (pcd / 2.0) * math.cos(theta), (pcd / 2.0) * math.sin(theta), bh / 2.0))
-
-    tx = -max_od / 2.0
-    ty = -max_od / 2.0 - 24.0
-    th = max(4.5, round(max_od * 0.025, 1))
-    lines.extend(_text("TEXT", tx, ty, th, f"MAZELU Heat Exchange | DN{dn_mm} Five-Standard Overlay Comparison (1:1 mm R12)"))
-    lines.extend(_text("TEXT", tx, ty - th * 1.8, th * 0.8, "HG/T 20592-2009 | EN 1092-1 | ANSI/ASME B16.5 | JIS B2220 | GOST 33259-2015 Row 1"))
-    lines.extend(_text("TEXT", tx, ty - th * 3.5, th * 0.8, "Verify caliper OD/PCD before fabrication | sales@wxjnhr.com | +86 187 9561 3962"))
-
+    for r, (layer, _, _) in zip(group, layers[2:]):
+        lines.extend(_pattern(r["od_mm"], r["pcd_mm"], r["bolt_count"], r["bolt_hole_mm"], layer, layer))
+    lines.extend(_reference_notes(
+        od, th, f"DN{int(dn_mm)} | FIVE PATTERNS OVERLAID | mm",
+        "HG/T 20592 | EN 1092-1 | ASME B16.5 | JIS B2220 | GOST 33259",
+    ))
     lines.extend(["0", "ENDSEC", "0", "EOF"])
     return "\n".join(lines) + "\n"
 

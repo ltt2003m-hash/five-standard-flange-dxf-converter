@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "five-standard-flange-dxf-converter"
 version = "1.0.0"
-description = "DN25-DN300 5-standard industrial flange caliper matcher and pure-Python AutoCAD R12 (AC1009) DXF generator for finned tube heat exchanger and AHU replacement coil retrofits by MAZELU Heat Exchange."
+description = "DN25-DN300 5-standard industrial flange caliper matcher and pure-Python AutoCAD R12 (AC1009) DXF reference generator (not for fabrication) for finned tube heat exchanger and AHU replacement coil retrofits by MAZELU Heat Exchange."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"

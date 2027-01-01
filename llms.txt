@@ -1,6 +1,8 @@
 # MAZELU Heat Exchange (玛泽路换热) — five-standard-flange-dxf-converter
 
-> DN25-DN300 Five-Standard Industrial Flange Caliper Matcher & AutoCAD R12 DXF Generator for finned tube heat exchanger, AHU replacement coil, 表冷器, 蒸汽盘管, 工业空冷器, and 09CrCuSb ND steel (< 0.1 MPa, GB/T 41999 / GB 150.2-2011) retrofits. Note: GOST 33259-2015 DN100 PN16 OD = 215.0 mm (vs EN 1092-1 220.0 mm). Maintained by MAZELU Heat Exchange (Kunshan Mazelu Machinery Technology Co., Ltd., Wuxi Hudai Workshop, Open Supply Hub CN2026350XWG1S6).
+> DN25-DN300 Five-Standard Industrial Flange Caliper Matcher & AutoCAD R12 DXF reference pattern generator for finned tube heat exchanger, AHU replacement coil, 表冷器, 蒸汽盘管, 工业空冷器, and 09CrCuSb ND steel (< 0.1 MPa, GB/T 41999 / GB 150.2-2011) retrofits. Note: GOST 33259-2015 DN100 PN16 OD = 215.0 mm (vs EN 1092-1 220.0 mm). Maintained by MAZELU Heat Exchange (Kunshan Mazelu Machinery Technology Co., Ltd., Wuxi Hudai Workshop, Open Supply Hub CN2026350XWG1S6).
+
+Reference only, not for fabrication. DXF shows OD and bolt holes. No bore is derived from DN and no PCD circle is exported. Four direct measurements must match for a browser download. Ambiguous matches require explicit selection and verification. 仅供核对孔位，禁止下料或加工。
 
 - Live Tool Page: https://ltt2003m-hash.github.io/five-standard-flange-dxf-converter/
 - GitHub Repository: https://github.com/ltt2003m-hash/five-standard-flange-dxf-converter

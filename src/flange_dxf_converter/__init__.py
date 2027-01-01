@@ -1,4 +1,4 @@
-"""MAZELU Heat Exchange 五大标准工业法兰卡尺匹配与 R12 DXF 生成器包。"""
+"""MAZELU Heat Exchange 五大标准工业法兰卡尺匹配与 R12 DXF 孔位示意图生成器包。"""
 
 from .dxf_r12 import (
     generate_overlay_flange_dxf,

@@ -138,6 +138,12 @@ def match_flange_caliper(
     if adjacent_hole_mm is not None:
         adjacent_hole_mm = _ensure_positive_float(adjacent_hole_mm, "adjacent_hole_mm")
 
+    # A rounded chord estimate helps rank rows but cannot verify a measured PCD.
+    measured = (od_mm, pcd_mm, bolt_count, bolt_hole_mm)
+    if adjacent_hole_mm is not None and pcd_mm is not None:
+        raise ValueError("Supply either a measured PCD or a chord estimate, not both.")
+    if adjacent_hole_mm is not None and bolt_count is None:
+        raise ValueError("A chord estimate requires a measured bolt count.")
     if pcd_mm is None and adjacent_hole_mm is not None and bolt_count is not None:
         pcd_mm = chord_to_pcd_mm(adjacent_hole_mm, bolt_count)
     if od_mm is not None and pcd_mm is not None and bolt_hole_mm is not None and (pcd_mm + bolt_hole_mm >= od_mm):
@@ -148,21 +154,19 @@ def match_flange_caliper(
     candidates = records
 
     if dn_mm is not None:
-        dn_target = int(dn_mm)
-        filtered = [r for r in candidates if int(r["dn_mm"]) == dn_target]
-        if filtered:
-            candidates = filtered
+        candidates = [r for r in candidates if int(r["dn_mm"]) == dn_mm]
 
-    if standard:
-        s_low = standard.strip().lower()
-        filtered = [
-            r
-            for r in candidates
-            if s_low in str(r["standard"]).lower()
-            or s_low == STANDARD_SLUGS.get(str(r["standard"]), "")
+    # Calculate ambiguity BEFORE standard filtering and top_k truncation.
+    keys = ("od_mm", "pcd_mm", "bolt_count", "bolt_hole_mm")
+    exact_rows = [r for r in candidates if measured == tuple(r[k] for k in keys)]
+    if standard is not None:
+        requested = standard.strip().casefold()
+        candidates = [
+            r for r in candidates
+            if requested and requested in (
+                str(r["standard"]).casefold(), STANDARD_SLUGS.get(str(r["standard"]), "")
+            )
         ]
-        if filtered:
-            candidates = filtered
 
     scored: List[Dict[str, Any]] = []
     for rec in candidates:
@@ -189,11 +193,6 @@ def match_flange_caliper(
             deltas["delta_bolt_hole_mm"] = d_hole
             score_penalty += abs(d_hole) * 2.5
 
-        exact = (
-            score_penalty < 0.01
-            and any(v is not None for v in (od_mm, pcd_mm, bolt_count, bolt_hole_mm))
-        )
-
         scored.append(
             {
                 "dn": rec["dn"],
@@ -209,13 +208,15 @@ def match_flange_caliper(
                 "bolt_hole_mm": float(rec["bolt_hole_mm"]),
                 "deltas": deltas,
                 "penalty_score": round(score_penalty, 3),
-                "exact_caliper_match": exact,
+                "exact_caliper_match": rec in exact_rows,
+                "exact_candidate_count": len(exact_rows),
+                "measurements": dict(zip(keys, measured)),
                 "notes": rec["notes"],
                 "alerts": _retrofit_trap_alerts(rec),
             }
         )
 
-    scored.sort(key=lambda x: (x["penalty_score"], x["dn_mm"], x["standard"]))
+    scored.sort(key=lambda x: (not x["exact_caliper_match"], x["penalty_score"], x["dn_mm"], x["standard"]))
     return scored[:top_k_val]
 
 
